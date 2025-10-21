@@ -1,0 +1,82 @@
+from django.shortcuts import render, redirect
+from django.contrib import messages
+from django.contrib.auth import logout as django_logout
+from .models import Employee
+from datetime import date
+import hashlib
+
+# Optional: simple hashing
+def hash_password(password):
+    return hashlib.sha256(password.encode()).hexdigest()
+
+
+def register(request):
+    if request.method == 'POST':
+        emp_name = request.POST['emp_name']
+        email = request.POST['email']
+        password = request.POST['password']
+        confirm_password = request.POST['confirm_password']
+        dept_id = request.POST.get('dept_id')
+        role_id = request.POST.get('role_id')
+
+        if password != confirm_password:
+            messages.error(request, 'Passwords do not match')
+            return redirect('register')
+
+        if Employee.objects.filter(email=email).exists():
+            messages.error(request, 'Email already registered')
+            return redirect('register')
+
+        Employee.objects.create(
+            emp_name=emp_name,
+            email=email,
+            password=hash_password(password),
+            dept_id=dept_id,
+            role_id=role_id,
+            joining_date=date.today()
+        )
+
+        messages.success(request, 'Account created successfully! You can now log in.')
+        return redirect('login')
+
+    # Dropdowns for template
+    departments = [
+        (1, 'Engineering'), (2, 'Finance'), (3, 'Product Development'),
+        (4, 'Manufacturing'), (5, 'Human Resources'), (6, 'Sales & Marketing'),
+        (7, 'Customer Support'), (8, 'Operations')
+    ]
+    roles = [(1, 'Intern'), (2, 'Employee'), (3, 'Manager'), (4, 'Admin')]
+
+    return render(request, 'register.html', {'departments': departments, 'roles': roles})
+
+
+def login_view(request):
+    if request.method == 'POST':
+        email = request.POST['email']
+        password = hash_password(request.POST['password'])
+
+        try:
+            emp = Employee.objects.get(email=email, password=password)
+            request.session['employee_id'] = emp.emp_id
+            request.session['employee_name'] = emp.emp_name
+            messages.success(request, f'Welcome, {emp.emp_name}!')
+            return redirect('home')
+        except Employee.DoesNotExist:
+            messages.error(request, 'Invalid email or password')
+            return redirect('login')
+
+    return render(request, 'login.html')
+
+
+def logout_view(request):
+    django_logout(request)
+    request.session.flush()
+    messages.success(request, 'You have been logged out.')
+    return redirect('login')
+
+
+def home(request):
+    if 'employee_id' not in request.session:
+        return redirect('login')
+    emp_name = request.session.get('employee_name')
+    return render(request, 'home.html', {'emp_name': emp_name})

@@ -63,11 +63,11 @@ INSERT INTO role (role_name) VALUES
 
 INSERT INTO employee (emp_name, email, password, dept_id, role_id)
 VALUES
-('Alice Johnson', 'alice@example.com', 'alice123', 1, 1),
-('Bob Smith', 'bob@example.com', 'bob123', 2, 3);
+('Alice Johnson', 'alice@example.com', '4e40e8ffe0ee32fa53e139147ed559229a5930f89c2204706fc174beb36210b3', 1, 1),
+('Bob Smith', 'bob@example.com', 'ba202b1a1b2c1b9b8b6ff1571318dd43259c59e86cdc006e7b1c1ffad901d6c6', 2, 3);
 
 INSERT INTO leave_type (leave_name, max_days) VALUES
 ('Sick Leave', 5), ('Casual Leave', 10);
 
 INSERT INTO admin (username, password) VALUES
-('admin', 'admin123');
+('admin', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9');

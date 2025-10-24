@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "accounts",
+    "leave_management"
 ]
 
 MIDDLEWARE = [
@@ -78,7 +79,7 @@ DATABASES = {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': 'leave_management',
         'USER': 'postgres',
-        'PASSWORD': 'root',
+        'PASSWORD': '*****',
         'HOST': 'localhost',
         'PORT': '5432',
     }

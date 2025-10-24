@@ -1,3 +1,33 @@
 <h2>Welcome, {{ emp_name }}!</h2>
 <p>You are logged in.</p>
 <a href="{% url 'logout' %}">Logout</a>
+
+<hr>
+<h3>My Leave Balances</h3>
+
+{% if balances %}
+    <table border="1" style="width: 400px; border-collapse: collapse;">
+        <thead>
+            <tr style="background-color: #f0f0f0;">
+                <th style="padding: 8px;">Leave Type</th>
+                <th style="padding: 8px;">Total Allotment</th>
+                <th style="padding: 8px;">Days Taken</th>
+                <th style="padding: 8px;">Days Remaining</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in balances %}
+                <tr>
+                    <td style="padding: 8px;">{{ item.name }}</td>
+                    <td style="padding: 8px; text-align: center;">{{ item.max }}</td>
+                    <td style="padding: 8px; text-align: center;">{{ item.taken }}</td>
+                    <td style="padding: 8px; text-align: center;">
+                        <strong>{{ item.balance }}</strong>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>Your leave balances have not been set up by an administrator yet.</p>
+{% endif %}

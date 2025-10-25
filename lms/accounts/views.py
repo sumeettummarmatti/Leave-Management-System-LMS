@@ -81,35 +81,55 @@ def home(request):
     if 'employee_id' not in request.session:
         return redirect('login')
 
+    emp_name = request.session.get('employee_name')
+    context = {
+        'emp_name': emp_name
+    }
+    return render(request, 'home.html', context)
+
+def leave_balance_view(request):
+    if 'employee_id' not in request.session:
+        return redirect('login')
+    
     try:
         current_employee = Employee.objects.get(emp_id=request.session['employee_id'])
     except Employee.DoesNotExist:
-        return redirect('logout_view') 
+        return redirect('logout_view')
 
     all_leave_types = LeaveType.objects.all()
-
-    approved_requests = LeaveRequest.objects.filter(
-        employee=current_employee, 
-        status='Approved' 
-    )
-
+    approved_requests = LeaveRequest.objects.filter(employee=current_employee, status='Approved')
+    
     balances = []
     for leave_type in all_leave_types:
         requests_for_this_type = approved_requests.filter(leave_type=leave_type)
-
         total_days_taken = 0
         for req in requests_for_this_type:
-            total_days_taken += req.total_days 
+            total_days_taken += req.total_days
         remaining_balance = leave_type.max_days - total_days_taken
-
         balances.append({
             'name': leave_type.leave_name,
             'max': leave_type.max_days,
             'taken': total_days_taken,
             'balance': remaining_balance
         })
+
     context = {
-        'emp_name': current_employee.emp_name,
-        'balances': balances  
+        'balances': balances
     }
-    return render(request, 'home.html', context)
+    return render(request, 'leave_balance.html', context)
+
+
+def leave_history_view(request):
+    if 'employee_id' not in request.session:
+        return redirect('login')
+
+    try:
+        current_employee = Employee.objects.get(emp_id=request.session['employee_id'])
+    except Employee.DoesNotExist:
+        return redirect('logout_view')
+    leave_history = LeaveRequest.objects.filter(employee=current_employee).order_by('-applied_on')
+
+    context = {
+        'leave_history': leave_history
+    }
+    return render(request, 'leave_history.html', context)

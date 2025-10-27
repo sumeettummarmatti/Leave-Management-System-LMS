@@ -1,0 +1,41 @@
+<a href="{% url 'home' %}"><< Back to Dashboard</a>
+<hr>
+
+<h3>My Leave Request History</h3>
+
+{% if leave_history %}
+    <table border="1" style="width: 80%; border-collapse: collapse;">
+        <thead style="background-color: #f0f0f0;">
+            <tr>
+                <th style="padding: 8px;">Leave Type</th>
+                <th style="padding: 8px;">Start Date</th>
+                <th style="padding: 8px;">End Date</th>
+                <th style="padding: 8px;">Total Days</th>
+                <th style="padding: 8px;">Status</th>
+                <th style="padding: 8px;">Applied On</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for req in leave_history %}
+                <tr>
+                    <td style="padding: 8px;">{{ req.leave_type.leave_name }}</td>
+                    <td style="padding: 8px;">{{ req.start_date }}</td>
+                    <td style="padding: 8px;">{{ req.end_date }}</td>
+                    <td style="padding: 8px; text-align: center;">{{ req.total_days }}</td>
+                    <td style="padding: 8px; font-weight: bold;">
+                        {% if req.status == 'Approved' %}
+                            <span style="color: green;">{{ req.status }}</span>
+                        {% elif req.status == 'Rejected' %}
+                            <span style="color: red;">{{ req.status }}</span>
+                        {% else %}
+                            <span style="color: orange;">{{ req.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 8px;">{{ req.applied_on|date:"Y-m-d" }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>You have not submitted any leave requests yet.</p>
+{% endif %}

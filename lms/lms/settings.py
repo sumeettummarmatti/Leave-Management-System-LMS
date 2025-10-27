@@ -79,7 +79,7 @@ DATABASES = {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': 'leave_management',
         'USER': 'postgres',
-        'PASSWORD': '*****',
+        'PASSWORD': '16211402319',
         'HOST': 'localhost',
         'PORT': '5432',
     }

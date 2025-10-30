@@ -133,3 +133,17 @@ from django.contrib.messages import constants as messages
 MESSAGE_TAGS = {
     messages.ERROR: 'danger',
 }
+
+# Dev-friendly email config -> needs to change in production
+#With this, emails print to the console where the server runs, so you can verify notifications without SMTP.
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+DEFAULT_FROM_EMAIL = 'noreply@example.com'
+
+#for real mails later-> replace email_backend and add this 
+# EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+# EMAIL_HOST = 'smtp.gmail.com'        # or your SMTP host
+# EMAIL_PORT = 587
+# EMAIL_HOST_USER = 'your_user'
+# EMAIL_HOST_PASSWORD = 'your_password_or_app_password'
+# EMAIL_USE_TLS = True
+# DEFAULT_FROM_EMAIL = 'noreply@yourdomain.com'

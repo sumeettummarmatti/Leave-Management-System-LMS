@@ -2,6 +2,12 @@
 from django.db import models
 from accounts.models import Employee 
 
+STATUS_CHOICES = (
+    ('Pending', 'Pending'),
+    ('Approved', 'Approved'),
+    ('Rejected', 'Rejected'),
+)
+
 class LeaveType(models.Model):
     leave_type_id = models.AutoField(primary_key=True)
     leave_name = models.CharField(max_length=100)
@@ -11,7 +17,7 @@ class LeaveType(models.Model):
         return self.leave_name
     
     class Meta:
-        db_table = 'leave_type'
+        db_table = 'leave_type'   
 
 class LeaveRequest(models.Model):
     leave_id = models.AutoField(primary_key=True)
@@ -20,7 +26,17 @@ class LeaveRequest(models.Model):
     start_date = models.DateField()
     end_date = models.DateField()
     reason = models.TextField(blank=True, null=True)
-    status = models.CharField(max_length=20, default='Pending')
+    # status = models.CharField(max_length=20, default='Pending')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Pending')
+    manager = models.ForeignKey(
+        'accounts.Employee',
+        null=True, blank=True,
+        on_delete=models.SET_NULL,
+        related_name='decisions',
+        db_column='manager_emp_id'
+    )
+    manager_comment = models.TextField(null=True, blank=True)
+    decided_at = models.DateTimeField(null=True, blank=True)
     applied_on = models.DateTimeField(auto_now_add=True)
 
     @property

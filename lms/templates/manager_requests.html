@@ -1,0 +1,32 @@
+<!-- manager_requests.html -->
+<a href="{% url 'home' %}"><< Back</a>
+<h3>Pending Leave Requests</h3>
+{% if pending %}
+<table border="1">
+  <tr>
+    <th>Employee</th><th>Type</th><th>Dates</th><th>Reason</th><th>Actions</th>
+  </tr>
+  {% for r in pending %}
+  <tr>
+    <td>{{ r.employee.emp_name }}</td>
+    <td>{{ r.leave_type.leave_name }}</td>
+    <td>{{ r.start_date }} → {{ r.end_date }}</td>
+    <td>{{ r.reason }}</td>
+    <td>
+      <form method="post" action="{% url 'approve_leave' r.leave_id %}" style="display:inline">
+        {% csrf_token %}
+        <input name="manager_comment" placeholder="Comment">
+        <button type="submit">Approve</button>
+      </form>
+      <form method="post" action="{% url 'reject_leave' r.leave_id %}" style="display:inline">
+        {% csrf_token %}
+        <input name="manager_comment" placeholder="Comment">
+        <button type="submit">Reject</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p>No pending requests.</p>
+{% endif %}

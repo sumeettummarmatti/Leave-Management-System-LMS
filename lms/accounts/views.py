@@ -5,7 +5,12 @@ from .models import Employee
 from datetime import date
 import hashlib
 from leave_management.models import LeaveType, LeaveRequest
-from .models import Employee
+from django.utils import timezone
+from django.core.mail import send_mail
+from django.conf import settings
+from django.views.decorators.http import require_http_methods
+from django.utils.dateparse import parse_date
+
 
 # Optional: simple hashing
 def hash_password(password):
@@ -61,6 +66,8 @@ def login_view(request):
             emp = Employee.objects.get(email=email, password=password)
             request.session['employee_id'] = emp.emp_id
             request.session['employee_name'] = emp.emp_name
+            # Persist role for authorization and conditional UI
+            request.session['role_id'] = emp.role_id
             messages.success(request, f'Welcome, {emp.emp_name}!')
             return redirect('home')
         except Employee.DoesNotExist:
@@ -82,54 +89,12 @@ def home(request):
         return redirect('login')
 
     emp_name = request.session.get('employee_name')
+    role_id = request.session.get('role_id')
+    # According to postgresql.sql: 1=Developer, 2=Manager, 3=HR
+    is_manager = (role_id == 2 or str(role_id) == '2')
     context = {
-        'emp_name': emp_name
+        'emp_name': emp_name,
+        'is_manager': is_manager,
     }
     return render(request, 'home.html', context)
 
-def leave_balance_view(request):
-    if 'employee_id' not in request.session:
-        return redirect('login')
-    
-    try:
-        current_employee = Employee.objects.get(emp_id=request.session['employee_id'])
-    except Employee.DoesNotExist:
-        return redirect('logout_view')
-
-    all_leave_types = LeaveType.objects.all()
-    approved_requests = LeaveRequest.objects.filter(employee=current_employee, status='Approved')
-    
-    balances = []
-    for leave_type in all_leave_types:
-        requests_for_this_type = approved_requests.filter(leave_type=leave_type)
-        total_days_taken = 0
-        for req in requests_for_this_type:
-            total_days_taken += req.total_days
-        remaining_balance = leave_type.max_days - total_days_taken
-        balances.append({
-            'name': leave_type.leave_name,
-            'max': leave_type.max_days,
-            'taken': total_days_taken,
-            'balance': remaining_balance
-        })
-
-    context = {
-        'balances': balances
-    }
-    return render(request, 'leave_balance.html', context)
-
-
-def leave_history_view(request):
-    if 'employee_id' not in request.session:
-        return redirect('login')
-
-    try:
-        current_employee = Employee.objects.get(emp_id=request.session['employee_id'])
-    except Employee.DoesNotExist:
-        return redirect('logout_view')
-    leave_history = LeaveRequest.objects.filter(employee=current_employee).order_by('-applied_on')
-
-    context = {
-        'leave_history': leave_history
-    }
-    return render(request, 'leave_history.html', context)

@@ -1,31 +1,114 @@
-<a href="{% url 'home' %}"><< Back to Dashboard</a>
-<hr>
+<body style="margin: 0;
+             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+             background-color: #E8DCCB;               /* dark beige background */
+             color: #305669;                          /* deep teal text for readability */
+             min-height: 100vh;
+             display: flex;
+             flex-direction: column;
+             align-items: center;
+             padding: 30px;">
 
-<h2>My Leave Balances</h2>
+  <style>
+    /* Table row background alternation */
+    tr.odd-row {
+      background-color: #F9F3EE; /* light beige */
+      border-bottom: 1px solid rgba(48, 86, 105, 0.1);
+      transition: background-color 0.15s ease;
+    }
 
-{% if balances %}
-    <table border="1" style="width: 400px; border-collapse: collapse;">
+    tr.even-row {
+      background-color: #F4EADF; /* slightly darker beige */
+      border-bottom: 1px solid rgba(48, 86, 105, 0.1);
+      transition: background-color 0.15s ease;
+    }
+
+    td {
+      padding: 12px;
+    }
+
+    th {
+      padding: 12px;
+    }
+
+    table {
+      width: 420px;
+      border-collapse: collapse;
+      color: #3E2C2C;
+    }
+  </style>
+
+  <!-- Back button (top-left) -->
+  <div style="width: 100%; display: flex; justify-content: flex-start; padding: 10px 20px 0 20px;">
+    <a href="{% url 'home' %}"
+       style="background-color: #881d0c;              /* warm terracotta button */
+              color: #fff;
+              text-decoration: none;
+              padding: 10px 20px;
+              border-radius: 25px;
+              font-weight: 600;
+              box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+              transition: all 0.2s ease;">
+      &lt;&lt; Back to Dashboard
+    </a>
+  </div>
+
+  <!-- Centered heading -->
+  <h2 style="margin: 24px 0 12px 0;
+             text-align: center;
+             color: #C1785A;                          /* warm maroon-brown heading */
+             font-size: 30px;
+             font-weight: 700;">
+    My Leave Balances
+  </h2>
+
+  {% if balances %}
+    <!-- Card behind the table -->
+    <div style="background-color: #F7EFE6;            /* light cream card */
+                padding: 30px;
+                border-radius: 14px;
+                box-shadow: 0 8px 20px rgba(48,86,105,0.15);
+                margin: 24px 0;
+                width: fit-content;
+                border: 2px solid #D0B49F;">           <!-- soft brown border -->
+
+      <table border="1">
         <thead>
-            <tr style="background-color: #f0f0f0;">
-                <th style="padding: 8px;">Leave Type</th>
-                <th style="padding: 8px;">Total Allotment</th>
-                <th style="padding: 8px;">Days Taken</th>
-                <th style="padding: 8px;">Days Remaining</th>
-            </tr>
+          <tr style="background-color: #8B5E3C;        /* maroon-brown header */
+                     color: #FFFFFF;">
+            <th>Leave Type</th>
+            <th style="text-align: center;">Total Allotment</th>
+            <th style="text-align: center;">Days Taken</th>
+            <th style="text-align: center;">Days Remaining</th>
+          </tr>
         </thead>
+
         <tbody>
-            {% for item in balances %}
-                <tr>
-                    <td style="padding: 8px;">{{ item.name }}</td>
-                    <td style="padding: 8px; text-align: center;">{{ item.max }}</td>
-                    <td style="padding: 8px; text-align: center;">{{ item.taken }}</td>
-                    <td style="padding: 8px; text-align: center;">
-                        <strong>{{ item.balance }}</strong>
-                    </td>
-                </tr>
-            {% endfor %}
+          {% for item in balances %}
+            <tr class="{% if forloop.counter|divisibleby:2 %}even-row{% else %}odd-row{% endif %}">
+              <td>{{ item.name }}</td>
+              <td style="text-align: center;">{{ item.max }}</td>
+              <td style="text-align: center;">{{ item.taken }}</td>
+              <td style="text-align: center; font-weight: 700; color: #C1785A;">
+                {{ item.balance }}
+              </td>
+            </tr>
+          {% endfor %}
         </tbody>
-    </table>
-{% else %}
-    <p>Your leave balances have not been set up by an administrator yet.</p>
-{% endif %}
+      </table>
+    </div>
+
+  {% else %}
+    <p style="color: #3E2C2C;
+              font-size: 16px;
+              text-align: center;
+              background: #F5E3D7;
+              padding: 14px 20px;
+              border-radius: 10px;
+              box-shadow: 0 4px 10px rgba(48,86,105,0.1);
+              margin: 30px 0;">
+      Your leave balances have not been set up by an administrator yet.
+    </p>
+  {% endif %}
+
+  <div style="height: 40px;"></div>
+</body>

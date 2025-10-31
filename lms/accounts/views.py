@@ -52,7 +52,7 @@ def register(request):
         (4, 'Manufacturing'), (5, 'Human Resources'), (6, 'Sales & Marketing'),
         (7, 'Customer Support'), (8, 'Operations')
     ]
-    roles = [(1, 'Intern'), (2, 'Employee'), (3, 'Manager'), (4, 'Admin')]
+    roles = [(1, 'Intern'), (2, 'Manager'), (3, 'Developer'), (4, 'HR')]
 
     return render(request, 'register.html', {'departments': departments, 'roles': roles})
 

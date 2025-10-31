@@ -11,7 +11,7 @@ class Employee(models.Model):
 
     class Meta:
         db_table = 'employee'
-        managed = True 
+        managed = True  # <-- IMPORTANT: Django can create/alter tables if needed
 
     def __str__(self):
         return self.emp_name

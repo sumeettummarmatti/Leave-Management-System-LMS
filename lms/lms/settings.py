@@ -11,6 +11,11 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
+import os
+import dj_database_url
+from dotenv import load_dotenv
+load_dotenv()
+
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -74,15 +79,34 @@ WSGI_APPLICATION = "lms.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.postgresql',
+#         'NAME': 'leave_management',
+#         'USER': 'postgres',
+#         'PASSWORD': 'root',
+#         'HOST': 'localhost',
+#         'PORT': '5432',
+#     }
+# }
+#supabase
+# Normalize/validate Supabase DATABASE_URL: ensure sslmode=require, show host on errors
+_raw_db_url = os.getenv("DATABASE_URL", "").strip()
+if _raw_db_url and "sslmode=" not in _raw_db_url:
+    sep = "&" if "?" in _raw_db_url else "?"
+    _raw_db_url = f"{_raw_db_url}{sep}sslmode=require"
+
+if not _raw_db_url:
+    raise RuntimeError(
+        "DATABASE_URL is not set. Copy the Supabase Postgres URI from Project Settings → Database and export DATABASE_URL."
+    )
+
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'leave_management',
-        'USER': 'postgres',
-        'PASSWORD': 'root',
-        'HOST': 'localhost',
-        'PORT': '5432',
-    }
+    "default": dj_database_url.parse(
+        _raw_db_url,
+        conn_max_age=600,
+        ssl_require=True,  # Supabase requires SSL
+    )
 }
 
 

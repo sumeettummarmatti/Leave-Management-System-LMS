@@ -1,8 +1,98 @@
-<h2>Login</h2>
-<form method="POST">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #F5EFE6;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    form {
+      background: #FFFFFF;
+      padding: 30px 40px;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(107, 79, 79, 0.15);
+      width: 320px;
+      text-align: center;
+      transition: 0.3s;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      color: #6B4F4F;
+      font-size: 24px;
+      letter-spacing: 0.5px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0 15px;
+      border: 2px solid #E0D5C2;
+      border-radius: 8px;
+      background-color: #FFFDF9;
+      font-size: 14px;
+      outline: none;
+      transition: 0.3s;
+      color: #3E2C2C;
+    }
+
+    input:focus {
+      border-color: #A2836E;
+      box-shadow: 0 0 6px rgba(162, 131, 110, 0.3);
+      background-color: #FFFFFF;
+    }
+
+    button {
+      width: 100%;
+      background-color: #6B4F4F;
+      color: #FFF;
+      border: none;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+      font-weight: 500;
+    }
+
+    button:hover {
+      background-color: #A2836E;
+      transform: translateY(-2px);
+    }
+
+    a {
+      display: inline-block;
+      margin-top: 15px;
+      color: #C69B7B;
+      text-decoration: none;
+      font-size: 14px;
+      transition: 0.3s;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      color: #A2836E;
+    }
+  </style>
+</head>
+<body>
+  <form method="POST">
     {% csrf_token %}
-    <input type="email" name="email" placeholder="Email" required><br>
-    <input type="password" name="password" placeholder="Password" required><br>
+    <h2>Login</h2>
+
+    <input type="email" name="email" placeholder="Email" required>
+    <input type="password" name="password" placeholder="Password" required>
+
     <button type="submit">Login</button>
-</form>
-<a href="{% url 'register' %}">Create new account</a>
+    <a href="{% url 'register' %}">Create new account</a>
+  </form>
+</body>
+</html>

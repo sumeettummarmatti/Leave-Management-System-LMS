@@ -1,18 +1,121 @@
-<a href="{% url 'home' %}"><< Back</a>
-<h3>Apply for Leave</h3>
-<form method="post">
-  {% csrf_token %}
-  <label>Leave Type</label>
-  <select name="leave_type_id" required>
-    {% for lt in leave_types %}
-      <option value="{{ lt.leave_type_id }}">{{ lt.leave_name }}</option>
-    {% endfor %}
-  </select>
-  <label>Start Date</label>
-  <input type="date" name="start_date" required>
-  <label>End Date</label>
-  <input type="date" name="end_date" required>
-  <label>Reason</label>
-  <textarea name="reason"></textarea>
-  <button type="submit">Submit</button>
-</form>
+<body style="margin: 0;
+             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+             background-color: #E8DCCB;               /* dark beige background */
+             color: #305669;                          /* deep teal text */
+             min-height: 100vh;
+             display: flex;
+             flex-direction: column;
+             align-items: center;
+             padding: 30px;">
+
+  <!-- Back button (top-left) -->
+  <div style="width: 100%; display: flex; justify-content: flex-start; padding: 10px 20px 0 20px;">
+    <a href="{% url 'home' %}"
+       style="background-color: #881d0c;              /* warm terracotta button */
+              color: #fff;
+              text-decoration: none;
+              padding: 10px 20px;
+              border-radius: 25px;
+              font-weight: 600;
+              box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+              transition: all 0.2s ease;">
+      &lt;&lt; Back to Dashboard
+    </a>
+  </div>
+
+  <!-- Heading -->
+  <h3 style="margin: 24px 0 12px 0;
+             text-align: center;
+             color: #C1785A;                          /* maroon-brown heading */
+             font-size: 26px;
+             font-weight: 700;">
+    Apply for Leave
+  </h3>
+
+  <!-- Form card -->
+  <form method="post"
+        style="background-color: #F7EFE6;             /* light cream form card */
+               padding: 30px 40px;
+               border-radius: 14px;
+               box-shadow: 0 8px 20px rgba(48,86,105,0.15);
+               margin: 20px 0;
+               width: 380px;
+               border: 2px solid #D0B49F;">
+    {% csrf_token %}
+
+    <label style="display: block;
+                  margin-bottom: 6px;
+                  font-weight: 600;
+                  color: #3E2C2C;">Leave Type</label>
+    <select name="leave_type_id" required
+            style="width: 100%;
+                   padding: 10px;
+                   border-radius: 8px;
+                   border: 1px solid #C1785A;
+                   background-color: #FFF9F7;
+                   margin-bottom: 16px;
+                   color: #3E2C2C;">
+      {% for lt in leave_types %}
+        <option value="{{ lt.leave_type_id }}">{{ lt.leave_name }}</option>
+      {% endfor %}
+    </select>
+
+    <label style="display: block;
+                  margin-bottom: 6px;
+                  font-weight: 600;
+                  color: #3E2C2C;">Start Date</label>
+    <input type="date" name="start_date" required
+           style="width: 100%;
+                  padding: 10px;
+                  border-radius: 8px;
+                  border: 1px solid #C1785A;
+                  background-color: #FFF9F7;
+                  margin-bottom: 16px;
+                  color: #3E2C2C;">
+
+    <label style="display: block;
+                  margin-bottom: 6px;
+                  font-weight: 600;
+                  color: #3E2C2C;">End Date</label>
+    <input type="date" name="end_date" required
+           style="width: 100%;
+                  padding: 10px;
+                  border-radius: 8px;
+                  border: 1px solid #C1785A;
+                  background-color: #FFF9F7;
+                  margin-bottom: 16px;
+                  color: #3E2C2C;">
+
+    <label style="display: block;
+                  margin-bottom: 6px;
+                  font-weight: 600;
+                  color: #3E2C2C;">Reason</label>
+    <textarea name="reason"
+              style="width: 100%;
+                     padding: 10px;
+                     border-radius: 8px;
+                     border: 1px solid #C1785A;
+                     background-color: #FFF9F7;
+                     margin-bottom: 20px;
+                     height: 80px;
+                     resize: none;
+                     color: #3E2C2C;"></textarea>
+
+    <button type="submit"
+            style="width: 100%;
+                   padding: 12px;
+                   border: none;
+                   border-radius: 25px;
+                   background-color: #C1785A;
+                   color: #fff;
+                   font-weight: 600;
+                   font-size: 15px;
+                   cursor: pointer;
+                   box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+                   transition: background-color 0.2s ease;">
+      Submit
+    </button>
+  </form>
+
+  <div style="height: 40px;"></div>
+</body>

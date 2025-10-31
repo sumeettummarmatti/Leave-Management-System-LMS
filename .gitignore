@@ -8,9 +8,12 @@ env/
 
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
 
 lms/db.sqlite3
 lms/*.sqlite3
+git rm --cached -r __pycache__ *.pyc
 
 lms/media/
 

@@ -1,41 +1,94 @@
-<a href="{% url 'home' %}"><< Back to Dashboard</a>
-<hr>
+<div style="text-align: center; background-color: #F4EADF; min-height: 100vh; padding: 40px; font-family: 'Segoe UI', sans-serif;">
 
-<h3>My Leave Request History</h3>
+<!-- Back button (top-left) -->
+  <div style="width: 100%; display: flex; justify-content: flex-start; padding: 10px 20px 0 20px;">
+    <a href="{% url 'home' %}"
+       style="background-color: #881d0c;              /* warm terracotta button */
+              color: #fff;
+              text-decoration: none;
+              padding: 10px 20px;
+              border-radius: 25px;
+              font-weight: 600;
+              box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+              transition: all 0.2s ease;">
+      &lt;&lt; Back to Dashboard
+    </a>
+  </div>
 
-{% if leave_history %}
-    <table border="1" style="width: 80%; border-collapse: collapse;">
-        <thead style="background-color: #f0f0f0;">
-            <tr>
-                <th style="padding: 8px;">Leave Type</th>
-                <th style="padding: 8px;">Start Date</th>
-                <th style="padding: 8px;">End Date</th>
-                <th style="padding: 8px;">Total Days</th>
-                <th style="padding: 8px;">Status</th>
-                <th style="padding: 8px;">Applied On</th>
-            </tr>
+  <h3 style="color: #C1785A; margin-top: 30px;">My Leave Request History</h3>
+
+  {% if leave_history %}
+    <div style="display: flex; justify-content: center; margin-top: 20px;">
+      <style>
+        /* Table Styling */
+        table.leave-history {
+          width: 80%;
+          border-collapse: collapse;
+          border: 2px solid #8ABEB9;
+          background-color: #F9F3EE;
+          box-shadow: 0 0 10px rgba(48, 86, 105, 0.2);
+        }
+
+        table.leave-history th {
+          background-color: #305669;
+          color: white;
+          padding: 10px;
+        }
+
+        table.leave-history td {
+          padding: 10px;
+        }
+
+        /* Alternate row colors */
+        .row-even {
+          background-color: #F9F3EE;
+        }
+
+        .row-odd {
+          background-color: #F4EADF;
+        }
+
+        /* Hover effect */
+        table.leave-history tr:hover {
+          background-color: #EAD9C7;
+          transition: background-color 0.2s ease;
+        }
+      </style>
+
+      <table class="leave-history" border="1">
+        <thead>
+          <tr>
+            <th>Leave Type</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Total Days</th>
+            <th>Status</th>
+            <th>Applied On</th>
+          </tr>
         </thead>
         <tbody>
-            {% for req in leave_history %}
-                <tr>
-                    <td style="padding: 8px;">{{ req.leave_type.leave_name }}</td>
-                    <td style="padding: 8px;">{{ req.start_date }}</td>
-                    <td style="padding: 8px;">{{ req.end_date }}</td>
-                    <td style="padding: 8px; text-align: center;">{{ req.total_days }}</td>
-                    <td style="padding: 8px; font-weight: bold;">
-                        {% if req.status == 'Approved' %}
-                            <span style="color: green;">{{ req.status }}</span>
-                        {% elif req.status == 'Rejected' %}
-                            <span style="color: red;">{{ req.status }}</span>
-                        {% else %}
-                            <span style="color: orange;">{{ req.status }}</span>
-                        {% endif %}
-                    </td>
-                    <td style="padding: 8px;">{{ req.applied_on|date:"Y-m-d" }}</td>
-                </tr>
-            {% endfor %}
+          {% for req in leave_history %}
+            <tr class="{% cycle 'row-even' 'row-odd' %}">
+              <td>{{ req.leave_type.leave_name }}</td>
+              <td>{{ req.start_date }}</td>
+              <td>{{ req.end_date }}</td>
+              <td style="text-align: center;">{{ req.total_days }}</td>
+              <td style="font-weight: bold;">
+                {% if req.status == 'Approved' %}
+                  <span style="color: #3A7A3A;">{{ req.status }}</span>
+                {% elif req.status == 'Rejected' %}
+                  <span style="color: #B33A3A;">{{ req.status }}</span>
+                {% else %}
+                  <span style="color: #C1785A;">{{ req.status }}</span>
+                {% endif %}
+              </td>
+              <td>{{ req.applied_on|date:"Y-m-d" }}</td>
+            </tr>
+          {% endfor %}
         </tbody>
-    </table>
-{% else %}
-    <p>You have not submitted any leave requests yet.</p>
-{% endif %}
+      </table>
+    </div>
+  {% else %}
+    <p style="color: #305669; margin-top: 20px;">You have not submitted any leave requests yet.</p>
+  {% endif %}
+</div>

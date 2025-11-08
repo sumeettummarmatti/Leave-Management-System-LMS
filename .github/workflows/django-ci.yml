@@ -56,8 +56,16 @@ jobs:
 
       - name: 4. Run Lint Check (>=7.5)
         run: |
-          pylint lms/ accounts/ leave_management/ manager_dashboard/ > reports/lint_report.txt || echo "Pylint found issues"
-          pylint lms/ accounts/ leave_management/ manager_dashboard/ --fail-under=7.5  # Fails if score is < 7.5 
+          # Add the 'lms' directory (where manage.py is) to the PYTHONPATH
+          # This is critical so pylint can find 'lms.settings'
+          export PYTHONPATH=$PYTHONPATH:./lms
+          
+          # Run pylint from the root, explicitly loading the plugin and pointing to your app folders
+          # We point to the folders *inside* lms
+          pylint --load-plugins=pylint_django lms/accounts lms/leave_management lms/manager_dashboard lms/lms > reports/lint_report.txt || echo "Pylint found issues"
+          
+          # Run again with the --fail-under flag
+          pylint --load-plugins=pylint_django lms/accounts lms/leave_management lms/manager_dashboard lms/lms --fail-under=7.5
 
    
       - name: 5. Run Security Scans

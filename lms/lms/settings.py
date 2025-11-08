@@ -92,7 +92,7 @@ WSGI_APPLICATION = "lms.wsgi.application"
 # }
 #supabase
 # Normalize/validate Supabase DATABASE_URL: ensure sslmode=require, show host on errors
-_raw_db_url = os.getenv("DATABASE_URL", "").strip()
+'''_raw_db_url = os.getenv("DATABASE_URL", "").strip()
 if _raw_db_url and "sslmode=" not in _raw_db_url:
     sep = "&" if "?" in _raw_db_url else "?"
     _raw_db_url = f"{_raw_db_url}{sep}sslmode=require"
@@ -109,7 +109,36 @@ DATABASES = {
         ssl_require=True,  # Supabase requires SSL
     )
 }
+'''
 
+# Use SQLite for CI/CD tests (GitHub Actions), Supabase for local development
+if os.getenv("CI") == "true":
+    # Use SQLite in CI/CD to avoid network connection issues
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
+else:
+    # Normalize/validate Supabase DATABASE_URL: ensure sslmode=require, show host on errors
+    _raw_db_url = os.getenv("DATABASE_URL", "").strip()
+    if _raw_db_url and "sslmode=" not in _raw_db_url:
+        sep = "&" if "?" in _raw_db_url else "?"
+        _raw_db_url = f"{_raw_db_url}{sep}sslmode=require"
+
+    if not _raw_db_url:
+        raise RuntimeError(
+            "DATABASE_URL is not set. Copy the Supabase Postgres URI from Project Settings → Database and export DATABASE_URL."
+        )
+
+    DATABASES = {
+        "default": dj_database_url.parse(
+            _raw_db_url,
+            conn_max_age=600,
+            ssl_require=True,  # Supabase requires SSL
+        )
+    }
 
 
 # Password validation

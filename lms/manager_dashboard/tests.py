@@ -1,0 +1,69 @@
+# manager_dashboard/tests.py
+from django.test import TestCase, Client
+from django.urls import reverse
+from accounts.models import Employee
+from .models import Department, Role # <-- Import from this app
+import hashlib
+
+# Helper function from your accounts app
+def hash_password(password):
+    return hashlib.sha256(password.encode()).hexdigest()
+
+class ManagerDashboardTests(TestCase):
+    def setUp(self):
+        self.client = Client()
+        self.password = "testpass123"
+        
+        # Create shared department
+        self.dept = Department.objects.create(dept_name="Test Dept")
+        
+        # Create Roles
+        self.manager_role = Role.objects.create(role_name="Manager")
+        self.employee_role = Role.objects.create(role_name="Employee")
+
+        # Create a Manager user
+        self.manager_user = Employee.objects.create(
+            emp_name="Test Manager",
+            email="manager@example.com",
+            password=hash_password(self.password),
+            dept_id=self.dept.dept_id,    # Use the integer ID
+            role_id=self.manager_role.role_id # Use the integer ID
+        )
+        
+        # Create a regular Employee user
+        self.employee_user = Employee.objects.create(
+            emp_name="Test Employee",
+            email="employee@example.com",
+            password=hash_password(self.password),
+            dept_id=self.dept.dept_id,    # Use the integer ID
+            role_id=self.employee_role.role_id # Use the integer ID
+        )
+
+    def login_client(self, user):
+        """Logs in either the manager or employee."""
+        session = self.client.session
+        session['employee_id'] = user.emp_id
+        session['employee_name'] = user.emp_name
+        session.save()
+
+    def test_employee_cannot_access_team_balances(self):
+        self.login_client(self.employee_user)
+        url = reverse('team_balances')
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, reverse('home'))
+
+    def test_manager_can_access_team_balances(self):
+        self.login_client(self.manager_user)
+        url = reverse('team_balances')
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'team_balances.html')
+
+    def test_team_balance_view_shows_all_employees(self):
+        self.login_client(self.manager_user)
+        url = reverse('team_balances')
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue('team_list' in response.context)
+        self.assertEqual(len(response.context['team_list']), 2)

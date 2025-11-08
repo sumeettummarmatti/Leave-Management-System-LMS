@@ -21,7 +21,8 @@ from django.urls import path, include
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('accounts.urls')),
-    path('leave/', include('leave_management.urls'))
+    path('leave/', include('leave_management.urls')),
+    path('manager/', include('manager_dashboard.urls')),
 ]
 
 

@@ -43,7 +43,8 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "accounts",
-    "leave_management"
+    "leave_management",
+    "manager_dashboard"
 ]
 
 MIDDLEWARE = [

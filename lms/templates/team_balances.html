@@ -1,0 +1,32 @@
+<a href="{% url 'home' %}"><< Back to Dashboard</a>
+<hr>
+
+<h2>Team Leave Balances</h2>
+
+{% for team_member in team_list %}
+    <h3>{{ team_member.name }}</h3>
+    <table border="1" style="width: 400px; border-collapse: collapse;">
+        <thead>
+            <tr style="background-color: #f0f0f0;">
+                <th style="padding: 8px;">Leave Type</th>
+                <th style="padding: 8px;">Total Allotment</th>
+                <th style="padding: 8px;">Days Taken</th>
+                <th style="padding: 8px;">Days Remaining</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in team_member.balances %}
+                <tr>
+                    <td style="padding: 8px;">{{ item.name }}</td>
+                    <td style="padding: 8px; text-align: center;">{{ item.max }}</td>
+                    <td style="padding: 8px; text-align: center;">{{ item.taken }}</td>
+                    <td style="padding: 8px; text-align: center;">
+                        <strong>{{ item.balance }}</strong>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4">No balance information available.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <br> {% endfor %}

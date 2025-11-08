@@ -12,7 +12,7 @@ def hash_password(password):
 class ManagerDashboardTests(TestCase):
     def setUp(self):
         self.client = Client()
-        self.password = "testpass123"
+        self.password = "testpass123"  # nosec B105        
         
         # Create shared department
         self.dept = Department.objects.create(dept_name="Test Dept")

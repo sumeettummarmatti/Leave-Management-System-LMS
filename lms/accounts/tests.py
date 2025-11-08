@@ -7,7 +7,7 @@ from datetime import date
 
 class EmployeeModelTests(TestCase):
     def test_str_method_returns_name(self):
-        emp = Employee(emp_id=1, emp_name="Alice", email="alice@example.com", password="hashedpass")
+        emp = Employee(emp_id=1, emp_name="Alice", email="alice@example.com", password="hashedpass")  # nosec B106
         self.assertEqual(str(emp), "Alice")
 
     def test_hash_password_consistency(self):
@@ -20,7 +20,7 @@ class EmployeeModelTests(TestCase):
 class AccountsViewTests(TestCase):
     def setUp(self):
         self.client = Client()
-        self.password_plain = "secret123"
+        self.password_plain = "secret123"  # nosec B105
         self.employee = Employee.objects.create(
             emp_id=1,
             emp_name="Test User",

@@ -11,7 +11,7 @@ class ApplyForLeaveViewTests(TestCase):
         self.employee = Employee.objects.create(
             emp_name='Alice',
             email='alice@example.com',
-            password='secret',
+            password='secret',  # nosec B106
             dept_id=1,
             role_id=1,
             joining_date=timezone.now().date(),

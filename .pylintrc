@@ -1,6 +1,3 @@
-[MASTER]
-load-plugins=pylint_django
-
 [PYLINT_DJANGO]
 django_settings_module=lms.settings
 

@@ -57,7 +57,7 @@ jobs:
       - name: 4. Run Lint Check (>=7.5)
         run: |
           pylint lms/ accounts/ leave_management/ manager_dashboard/ > reports/lint_report.txt || echo "Pylint found issues"
-          pylint lms/ accounts/ leave_management/ manager_dashboard/ --fail-under=7.5  # Fails if score is < 7.5 [cite: 35, 230]
+          pylint lms/ accounts/ leave_management/ manager_dashboard/ --fail-under=7.5  # Fails if score is < 7.5 
 
    
       - name: 5. Run Security Scans

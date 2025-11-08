@@ -79,9 +79,11 @@ jobs:
    
       - name: 5. Run Security Scans
         run: |
-          bandit -r lms/ accounts/ leave_management/ manager_dashboard/ -o reports/security_report.json -f json
-          safety check -r requirements.txt --save-json reports/safety_report.json
-     
+          bandit -r lms/accounts/ lms/leave_management/ lms/manager_dashboard/ lms/lms/ \
+            -o reports/bandit_report.json -f json
+            
+          cat requirements.txt | safety scan --stdin --json > reports/safety_report.json
+
       - name: Upload CI Reports
         uses: actions/upload-artifact@v4
         with:

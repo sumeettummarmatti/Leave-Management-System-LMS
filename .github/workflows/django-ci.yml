@@ -115,18 +115,19 @@ jobs:
       - name: 6. Create Deployment Artifact
         run: |
           mkdir -p deployment-package/code
-          
-          # Copy source code [cite: 789]
-          cp -r lms/ accounts/ leave_management/ manager_dashboard/ templates/ manage.py deployment-package/code/
-          
-          # Copy reports [cite: 790-793]
-          cp -r reports/ deployment-package/
-          
-          # Copy essential files [cite: 795, 796]
+
+          # Copy source code
+          cp -r lms/accounts lms/leave_management lms/templates lms/manage.py deployment-package/code/
+
+          # Copy reports
+          cp -r reports deployment-package/
+
+          # Copy essential files
           cp requirements.txt README.md deployment-package/
-          
-          # Create the final .zip file [cite: 787]
+
+          # Create the final .zip file
           zip -r deployment-artifact.zip deployment-package/
+        shell: bash
 
       - name: Upload Deployment Artifact
         uses: actions/upload-artifact@v4

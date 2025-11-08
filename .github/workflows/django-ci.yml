@@ -1,0 +1,108 @@
+name: Django CI/CD Pipeline
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  ci-pipeline:
+    runs-on: ubuntu-latest
+    
+    steps:
+     
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Cache pip dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+            
+      - name: 1. Build (Install dependencies)
+        run: pip install -r requirements.txt
+
+      - name: Create .env file
+        run: |
+          echo "DATABASE_URL=${{ secrets.DATABASE_URL }}" > .env
+          
+      - name: Create reports directory
+        run: mkdir -p reports/coverage_html
+
+      - name: 2. Run Tests
+        run: |
+          python lms/manage.py test accounts
+          python lms/manage.py test leave_management
+          python lms/manage.py test manager_dashboard
+          
+      - name: 3. Run Coverage Check (>=75%)
+        run: |
+          coverage run lms/manage.py test accounts leave_management manager_dashboard
+          coverage report --fail-under=75  # Fails if coverage is < 75% [cite: 14, 34, 82, 229]
+          coverage html -d reports/coverage_html
+          coverage xml -o reports/coverage.xml
+
+      - name: 4. Run Lint Check (>=7.5)
+        run: |
+          pylint lms/ accounts/ leave_management/ manager_dashboard/ > reports/lint_report.txt || echo "Pylint found issues"
+          pylint lms/ accounts/ leave_management/ manager_dashboard/ --fail-under=7.5  # Fails if score is < 7.5 [cite: 35, 230]
+
+   
+      - name: 5. Run Security Scans
+        run: |
+          bandit -r lms/ accounts/ leave_management/ manager_dashboard/ -o reports/security_report.json -f json
+          safety check -r requirements.txt --json -o reports/safety_report.json
+
+     
+      - name: Upload CI Reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-reports
+          path: reports/
+          
+ 
+  cd-deployment-artifact:
+    needs: ci-pipeline
+    runs-on: ubuntu-latest
+    
+    steps:
+    
+      - name: Check out code
+        uses: actions/checkout@v4
+
+     
+      - name: Download CI Reports
+        uses: actions/download-artifact@v4
+        with:
+          name: ci-reports
+          path: reports/
+          
+    
+      - name: 6. Create Deployment Artifact
+        run: |
+          mkdir -p deployment-package/code
+          
+          # Copy source code [cite: 789]
+          cp -r lms/ accounts/ leave_management/ manager_dashboard/ templates/ manage.py deployment-package/code/
+          
+          # Copy reports [cite: 790-793]
+          cp -r reports/ deployment-package/
+          
+          # Copy essential files [cite: 795, 796]
+          cp requirements.txt README.md deployment-package/
+          
+          # Create the final .zip file [cite: 787]
+          zip -r deployment-artifact.zip deployment-package/
+
+      - name: Upload Deployment Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: deployment-package
+          path: deployment-artifact.zip

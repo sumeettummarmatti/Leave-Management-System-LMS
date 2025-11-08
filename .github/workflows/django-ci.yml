@@ -18,6 +18,11 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+
+      - name: Prefer IPv4 over IPv6
+        run: |
+          sudo sed -i 's/^#precedence ::ffff:0:0\/96  100/precedence ::ffff:0:0\/96  100/' /etc/gai.conf
+          
       - name: Cache pip dependencies
         uses: actions/cache@v4
         with:

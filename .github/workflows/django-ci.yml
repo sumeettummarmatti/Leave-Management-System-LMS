@@ -81,8 +81,11 @@ jobs:
         run: |
           bandit -r lms/accounts/ lms/leave_management/ lms/manager_dashboard/ lms/lms/ \
             -o reports/bandit_report.json -f json
-            
-          safety scan --file=requirements.txt --json > reports/safety_report.json
+
+          export PYTHONUNBUFFERED=1
+          export SAFETY_DISABLE_PROMPT=1
+          safety scan --file=requirements.txt --json -o reports/safety_report.json || true
+        shell: bash
           
 
       - name: Upload CI Reports

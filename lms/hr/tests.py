@@ -1,20 +1,20 @@
 from django.test import TestCase, Client
 from django.urls import reverse
-from accounts.models import User
+from accounts.models import Employee
 from leave_management.models import LeaveType, LeaveQuota, LeaveRequest
 
 class HRViewsTestCase(TestCase):
     def setUp(self):
         # Create HR user
-        self.hr_user = User.objects.create_user(
+        self.hr_user = Employee.objects.create_user(
             username='hruser', password='test123', role_id=4
         )
         # Create manager user (for leave requests)
-        self.manager_user = User.objects.create_user(
+        self.manager_user = Employee.objects.create_user(
             username='manager', password='test123', role_id=3
         )
         # Create intern (for leave quota)
-        self.intern_user = User.objects.create_user(
+        self.intern_user = Employee.objects.create_user(
             username='intern', password='test123', role_id=1
         )
 

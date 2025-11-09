@@ -88,6 +88,12 @@ jobs:
           export SAFETY_DISABLE_PROMPT=1
           safety scan --file=requirements.txt --json -o reports/safety_report.json || true
         shell: bash
+
+      - name: Upload Security Reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-reports
+          path: reports/
           
 
       - name: Upload CI Reports

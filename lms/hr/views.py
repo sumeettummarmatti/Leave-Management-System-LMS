@@ -43,21 +43,40 @@ def set_leave_quota(request):
         messages.error(request, "Access denied")
         return redirect('home')
 
-    leave_types = LeaveType.objects.all()
+    leave_types = LeaveType.objects.order_by('role_id', 'leave_name')
+
+    # Static roles list if no Role model
+    roles = [
+        {'role_id': 1, 'role_name': 'Intern'},
+        {'role_id': 2, 'role_name': 'Manager'},
+        {'role_id': 3, 'role_name': 'Developer'},
+        {'role_id': 4, 'role_name': 'HR'},
+    ]
 
     if request.method == 'POST':
+        updated = False
         for lt in leave_types:
-            max_days_str = request.POST.get(f'leave_{lt.leave_type_id}')
+            key = f'leave_{lt.role_id}_{lt.leave_type_id}'
+            max_days_str = request.POST.get(key)
             if max_days_str is not None:
                 try:
                     lt.max_days = int(max_days_str)
                     lt.save()
+                    updated = True
                 except ValueError:
-                    messages.error(request, f"Invalid value for {lt.leave_name}")
-        messages.success(request, "Leave quotas updated successfully")
+                    messages.error(request, f"Invalid value for {lt.leave_name} (Role {lt.role_id})")
+
+        if updated:
+            messages.success(request, "Leave quotas updated successfully")
+        else:
+            messages.warning(request, "No changes were made.")
         return redirect('hr_set_leave_quota')
 
-    return render(request, 'hr_set_leave_quotas.html', {'leave_types': leave_types})
+    return render(request, 'hr_set_leave_quotas.html', {
+        'leave_types': leave_types,
+        'roles': roles
+    })
+
 
 # View manager leave requests
 def hr_leave_requests(request):

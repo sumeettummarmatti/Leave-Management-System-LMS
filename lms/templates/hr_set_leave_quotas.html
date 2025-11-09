@@ -1,31 +1,72 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Set Leave Quota</title>
-<style>
-body { font-family:'Poppins',sans-serif; background:#F5EFE6; margin:0; padding:0; display:flex; justify-content:center; align-items:center; min-height:100vh; color:#3E2C2C; }
-.container { background:#FFF; padding:40px 50px; border-radius:16px; box-shadow:0 6px 20px rgba(107,79,79,0.15); width:400px; text-align:center; }
-h2 { color:#6B4F4F; margin-bottom:20px; }
-input[type="number"] { width:60px; padding:5px; border-radius:5px; border:1px solid #ccc; text-align:center; margin-left:10px; }
-button { display:block; width:100%; margin-top:15px; padding:10px; border:none; border-radius:8px; background:#6B4F4F; color:#fff; cursor:pointer; font-size:15px; transition:0.3s; }
-button:hover { background:#A2836E; transform:translateY(-2px); }
-</style>
+  <meta charset="UTF-8">
+  <title>Set Leave Quotas</title>
+  <style>
+    body { font-family:'Poppins', sans-serif; background:#F5EFE6; margin:0; padding:0; color:#3E2C2C;}
+    .container { max-width:600px; margin:50px auto; padding:40px; background:#fff; border-radius:16px; box-shadow:0 6px 20px rgba(107,79,79,0.15);}
+    h2 { color:#6B4F4F; text-align:center; margin-bottom:20px;}
+    label { display:block; margin-bottom:5px; color:#5A4646;}
+    select, input[type="text"], input[type="number"] {
+      width:100%; padding:10px; border:1px solid #ccc; border-radius:8px; margin-bottom:15px; font-size:14px;
+    }
+    button {
+      display:inline-block; background-color:#6B4F4F; color:#fff; border:none;
+      padding:10px 16px; border-radius:8px; cursor:pointer; transition:0.3s; font-size:15px;
+    }
+    button:hover { background-color:#A2836E; transform:translateY(-2px);}
+    .back-btn {
+      display:inline-block; margin-top:20px; background-color:#C69B7B;
+      color:#fff; padding:10px 16px; border-radius:8px;
+      text-decoration:none; transition:0.3s;
+    }
+    .back-btn:hover { background-color:#A2836E; transform:translateY(-2px);}
+  </style>
 </head>
 <body>
-<div class="container">
-<h2>Set Leave Quota</h2>
-<form method="POST">
-    {% csrf_token %}
-    {% for lt in leave_types %}
-        <div style="margin-bottom:12px;">
-            <label>{{ lt.leave_name }}</label>
-            <input type="number" name="leave_{{ lt.leave_type_id }}" value="{{ lt.max_days }}" min="0">
-        </div>
-    {% endfor %}
-    <button type="submit">Save Quotas</button>
-</form>
-<a href="{% url 'hr_dashboard' %}" style="display:block;margin-top:15px;color:#6B4F4F;">Back to Dashboard</a>
-</div>
+  <div class="container">
+    <h2>Set Leave Quotas</h2>
+
+    <form method="POST">
+      {% csrf_token %}
+      <label for="leave_type">Select Leave Type:</label>
+      <select id="leave_type" name="leave_type" onchange="updateQuota(this)">
+        {% for lt in leave_types %}
+          <option value="{{ lt.leave_type_id }}" data-days="{{ lt.max_days }}">{{ lt.leave_name }}</option>
+        {% endfor %}
+      </select>
+
+      <div id="current_quota_display" style="margin-bottom:15px;">
+        <strong>Current Quota:</strong> <span id="current_days"></span> days
+      </div>
+
+      <h4 style="margin-top:25px;">Add / Update Leave:</h4>
+      <label for="new_leave_name">Leave Name:</label>
+      <input type="text" id="new_leave_name" name="new_leave_name" placeholder="Enter leave type name">
+
+      <label for="new_leave_days">Max Days:</label>
+      <input type="number" id="new_leave_days" name="new_leave_days" placeholder="Enter days">
+
+      <div style="text-align:center; margin-top:15px;">
+        <button type="submit">Save</button>
+      </div>
+    </form>
+
+    <div style="text-align:center;">
+      <a href="{% url 'hr_dashboard' %}" class="back-btn">&lt;&lt; Back to Dashboard</a>
+    </div>
+  </div>
+
+  <script>
+    function updateQuota(sel) {
+      const selected = sel.options[sel.selectedIndex];
+      document.getElementById('current_days').innerText = selected.dataset.days || '0';
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      const sel = document.getElementById('leave_type');
+      updateQuota(sel);
+    });
+  </script>
 </body>
 </html>

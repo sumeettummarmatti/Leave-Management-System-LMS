@@ -68,23 +68,37 @@ def hr_leave_requests(request):
         messages.error(request, "Access denied")
         return redirect('home')
 
-    # Department dropdown: "All" + unique dept names for managers
-    dept_ids = Employee.objects.filter(role_id=2).values_list('dept_id', flat=True).distinct()
-    departments = [{'id': 'all', 'name': 'All'}]
-    for did in dept_ids:
-        emp = Employee.objects.filter(dept_id=did).first()
-        if emp:
-            departments.append({'id': did, 'name': f'Department {did}'})
+    # All departments (always show all)
+    all_departments = [
+        (1, 'Engineering'), (2, 'Finance'), (3, 'Product Development'),
+        (4, 'Manufacturing'), (5, 'Human Resources'), (6, 'Sales & Marketing'),
+        (7, 'Customer Support'), (8, 'Operations')
+    ]
+
+    departments = [{'id': 'all', 'name': 'All'}] + [
+        {'id': id, 'name': name} for id, name in all_departments
+    ]
 
     selected_dept = request.GET.get('department', 'all')
+
+    # Base queryset: all pending manager leaves
     leaves = LeaveRequest.objects.filter(status='Pending', employee__role_id=2)
+
     if selected_dept != 'all':
         leaves = leaves.filter(employee__dept_id=selected_dept)
+
+    # If no managers in that dept, leave list will be empty
+    no_managers = False
+    if selected_dept != 'all':
+        manager_count = Employee.objects.filter(role_id=2, dept_id=selected_dept).count()
+        if manager_count == 0:
+            no_managers = True
 
     context = {
         'leaves': leaves,
         'departments': departments,
         'selected_dept': selected_dept,
+        'no_managers': no_managers,
     }
     return render(request, 'hr_leave_requests.html', context)
 

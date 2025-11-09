@@ -71,6 +71,23 @@
     li:last-child a:hover {
       background-color: #A2836E;
     }
+
+    .hr-access-btn {
+  display:inline-block;
+  margin-top:20px;
+  background-color:#6B4F4F;
+  color:#fff;
+  padding:10px 20px;
+  border-radius:8px;
+  text-decoration:none;
+  font-size:14px;
+  transition:0.3s;
+}
+.hr-access-btn:hover {
+  background-color:#A2836E;
+  transform:translateY(-2px);
+}
+
   </style>
 </head>
 <body>
@@ -85,6 +102,10 @@
       {% if is_manager %}
         <li><a href="{% url 'manager_requests' %}">Manager: Pending Leave Requests</a></li>
       {% endif %}
+      {% if request.session.role_id == 4 %}
+        <li><a href="{% url 'hr_dashboard' %}" class="hr-access-btn">HR ACCESS</a></li>
+      {% endif %}
+
       <li><a href="{% url 'logout' %}">Logout</a></li>
     </ul>
   </div>

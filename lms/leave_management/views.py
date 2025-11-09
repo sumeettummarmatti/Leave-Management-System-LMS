@@ -21,7 +21,7 @@ def leave_balance_view(request):
     except Employee.DoesNotExist:
         return redirect('logout')
 
-    all_leave_types = LeaveType.objects.all()
+    all_leave_types = LeaveType.objects.filter(role_id=current_employee.role_id)
     approved_requests = LeaveRequest.objects.filter(employee=current_employee, status='Approved')
     
     balances = []
@@ -110,7 +110,7 @@ def apply_for_leave(request):
         messages.success(request, 'Leave request submitted.')
         return redirect('leave_history')
 
-    leave_types = LeaveType.objects.all()
+    leave_types = LeaveType.objects.filter(role_id=current_employee.role_id)
     return render(request, 'apply_leave.html', {'leave_types': leave_types})
 
 def manager_pending_requests(request):

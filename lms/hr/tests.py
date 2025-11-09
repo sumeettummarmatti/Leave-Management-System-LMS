@@ -1,0 +1,113 @@
+from django.test import TestCase, Client
+from django.urls import reverse
+from django.contrib.messages import get_messages
+from datetime import date
+from accounts.models import Employee
+from leave_management.models import LeaveType, LeaveRequest
+from django.utils import timezone
+
+class HRViewTests(TestCase):
+    def setUp(self):
+        # Create HR employee
+        self.hr = Employee.objects.create(
+            emp_id=100,
+            emp_name="HR User",
+            email="hr@example.com",
+            password="hashed",  # assuming hash not important for tests
+            dept_id=5,
+            role_id=4,  # HR
+            joining_date=date.today()
+        )
+
+        # Create a manager
+        self.manager = Employee.objects.create(
+            emp_id=101,
+            emp_name="Manager User",
+            email="manager@example.com",
+            password="hashed",
+            dept_id=1,
+            role_id=2,  # Manager
+            joining_date=date.today()
+        )
+
+        # Create LeaveType for Manager role
+        self.leave_type = LeaveType.objects.create(
+            leave_name="Annual Leave",
+            max_days=5,
+            role_id=2
+        )
+
+        # Create a pending leave request from manager
+        self.leave_request = LeaveRequest.objects.create(
+            employee=self.manager,
+            leave_type=self.leave_type,
+            start_date=date.today(),
+            end_date=date.today(),
+            reason="Vacation"
+        )
+
+        # Set up client and session
+        self.client = Client()
+        session = self.client.session
+        session['employee_id'] = self.hr.emp_id
+        session.save()
+
+    def test_hr_dashboard_accessible(self):
+        response = self.client.get(reverse("hr_dashboard"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.hr.emp_name)
+
+    def test_hr_leave_requests_view(self):
+        response = self.client.get(reverse("hr_leave_requests"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.manager.emp_name)
+
+    def test_hr_can_approve_leave_request(self):
+        response = self.client.post(
+            reverse("hr_approve_leave", args=[self.leave_request.leave_id]),
+            {"comment": "Approved by HR"}
+        )
+        self.leave_request.refresh_from_db()
+        self.assertEqual(self.leave_request.status, "Approved")
+        self.assertEqual(self.leave_request.manager_comment, "Approved by HR")
+
+    def test_hr_can_reject_leave_request(self):
+        response = self.client.post(
+            reverse("hr_reject_leave", args=[self.leave_request.leave_id]),
+            {"comment": "Rejected by HR"}
+        )
+        self.leave_request.refresh_from_db()
+        self.assertEqual(self.leave_request.status, "Rejected")
+        self.assertEqual(self.leave_request.manager_comment, "Rejected by HR")
+
+    def test_hr_set_leave_quota_view_get(self):
+        response = self.client.get(reverse("hr_set_leave_quota"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.leave_type.leave_name)
+
+    def test_hr_can_update_leave_quota(self):
+        response = self.client.post(reverse("hr_set_leave_quota"), {
+            f"leave_{self.leave_type.role_id}_{self.leave_type.leave_type_id}": 10
+        })
+        self.leave_type.refresh_from_db()
+        self.assertEqual(self.leave_type.max_days, 10)
+
+    def test_non_hr_access_denied_dashboard(self):
+        # Log in as a manager
+        session = self.client.session
+        session['employee_id'] = self.manager.emp_id
+        session.save()
+
+        response = self.client.get(reverse("hr_dashboard"))
+        self.assertEqual(response.status_code, 302)  # Redirect
+        self.assertIn('/home/', response.url)
+
+    def test_non_hr_access_denied_leave_requests(self):
+        # Log in as a manager
+        session = self.client.session
+        session['employee_id'] = self.manager.emp_id
+        session.save()
+
+        response = self.client.get(reverse("hr_leave_requests"))
+        self.assertEqual(response.status_code, 302)  # Redirect
+        self.assertIn('/home/', response.url)

@@ -12,6 +12,7 @@ class LeaveType(models.Model):
     leave_type_id = models.AutoField(primary_key=True)
     leave_name = models.CharField(max_length=100)
     max_days = models.IntegerField(default=10)
+    role_id = models.IntegerField(default=1)
 
     def __str__(self):
         return self.leave_name

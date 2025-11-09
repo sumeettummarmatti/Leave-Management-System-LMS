@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Set Leave Quotas (By Role)</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #F5EFE6;
+      margin: 0; padding: 0;
+      color: #3E2C2C;
+    }
+    .container {
+      max-width: 650px;
+      margin: 50px auto;
+      padding: 40px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(107,79,79,0.15);
+    }
+    h2 {
+      color: #6B4F4F;
+      text-align: center;
+      margin-bottom: 25px;
+    }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      color: #5A4646;
+      font-weight: 600;
+    }
+    select, input[type="number"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+    .current-box {
+      background: #F7F3F1;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #e6dfda;
+      font-weight: 600;
+      text-align: center;
+    }
+    button {
+      display: inline-block;
+      background-color: #6B4F4F;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+      font-size: 15px;
+    }
+    button:hover {
+      background-color: #A2836E;
+      transform: translateY(-2px);
+    }
+    .back-btn {
+      display: inline-block;
+      margin-top: 20px;
+      background-color: #C69B7B;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: 0.3s;
+    }
+    .back-btn:hover {
+      background-color: #A2836E;
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Set Leave Quotas (By Role)</h2>
+
+    <form id="quotaForm" method="POST" onsubmit="prepareAndSubmit(event)">
+      {% csrf_token %}
+
+      <!-- Role dropdown -->
+      <label for="role">Select Role:</label>
+      <select id="role" name="role" onchange="updateQuota()">
+        {% for role in roles %}
+          <option value="{{ role.role_id }}">{{ role.role_name }}</option>
+        {% endfor %}
+      </select>
+
+      <!-- Leave type dropdown -->
+      <label for="leave_type">Select Leave Type:</label>
+      <select id="leave_type" name="leave_type" onchange="updateQuota()">
+        {% for lt in leave_types %}
+          <option value="{{ lt.leave_type_id }}" data-role="{{ lt.role_id }}" data-days="{{ lt.max_days }}">
+            {{ lt.leave_name }}
+          </option>
+        {% endfor %}
+      </select>
+
+      <div style="margin-bottom: 10px;">
+        <strong>Current Quota:</strong>
+        <div class="current-box" id="currentQuotaDisplay">-- days</div>
+      </div>
+
+      <label for="new_days" style="margin-top: 16px;">New Quota (days)</label>
+      <input type="number" id="new_days" name="new_days" min="0" placeholder="Enter new number of days" required>
+
+      <div style="text-align:center; margin-top:18px;">
+        <button type="submit">Update Quota</button>
+      </div>
+    </form>
+
+    <div style="text-align:center;">
+      <a href="{% url 'hr_dashboard' %}" class="back-btn">&lt;&lt; Back to Dashboard</a>
+    </div>
+  </div>
+
+<script>
+  function updateQuota() {
+    const selectedRole = document.getElementById('role').value;
+    const selectedLeave = document.getElementById('leave_type').value;
+
+    const opt = [...document.querySelectorAll('#leave_type option')]
+      .find(o => o.value === selectedLeave && o.dataset.role === selectedRole);
+
+    const days = opt ? opt.dataset.days : '0';
+    document.getElementById('currentQuotaDisplay').innerText = days + ' days';
+    document.getElementById('new_days').value = days;
+  }
+
+  // 🔹 New: Filter leave types to show only ones belonging to the selected role
+  function filterLeaveTypesByRole() {
+    const selectedRole = document.getElementById('role').value;
+    const options = document.querySelectorAll('#leave_type option');
+    options.forEach(o => {
+      o.style.display = (o.dataset.role === selectedRole) ? 'block' : 'none';
+    });
+
+    // auto-select first visible leave type
+    const firstVisible = [...options].find(o => o.dataset.role === selectedRole);
+    if (firstVisible) {
+      document.getElementById('leave_type').value = firstVisible.value;
+    }
+
+    updateQuota();
+  }
+
+  function prepareAndSubmit(e) {
+    e.preventDefault();
+    const roleId = document.getElementById('role').value;
+    const leaveId = document.getElementById('leave_type').value;
+    const newDays = document.getElementById('new_days').value;
+
+    if (!roleId || !leaveId) {
+      alert("Please select both a role and a leave type.");
+      return;
+    }
+
+    document.querySelectorAll('input[name^="leave_"]').forEach(i => i.remove());
+
+    const hidden = document.createElement('input');
+    hidden.type = 'hidden';
+    hidden.name = `leave_${roleId}_${leaveId}`;
+    hidden.value = newDays;
+    document.getElementById('quotaForm').appendChild(hidden);
+
+    e.target.submit();
+  }
+
+  // 🔹 Run filter once at startup and whenever role changes
+  document.addEventListener('DOMContentLoaded', filterLeaveTypesByRole);
+  document.getElementById('role').addEventListener('change', filterLeaveTypesByRole);
+</script>

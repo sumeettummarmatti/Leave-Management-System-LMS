@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Manager Leave Requests</title>
+  <style>
+    body {
+      font-family:'Poppins', sans-serif;
+      background:#F5EFE6;
+      margin:0; padding:0;
+      color:#3E2C2C;
+    }
+    .container {
+      max-width:800px;
+      margin:50px auto;
+      padding:40px;
+      background:#fff;
+      border-radius:16px;
+      box-shadow:0 6px 20px rgba(107,79,79,0.15);
+    }
+    h2 { text-align:center; color:#6B4F4F; margin-bottom:20px; }
+    form { text-align:center; margin-bottom:25px; }
+    select {
+      padding:10px 12px; border-radius:8px; border:1px solid #ccc;
+      font-size:14px; background-color:#fff; color:#3E2C2C;
+      cursor:pointer; transition:0.3s;
+    }
+    select:hover { border-color:#A2836E; }
+    table { width:100%; border-collapse:collapse; margin-top:20px; font-size:14px; }
+    th, td { border:1px solid #ddd; padding:10px; text-align:center; }
+    th { background-color:#F0E5DE; color:#3E2C2C; }
+    td { background-color:#fff; }
+    button {
+      background-color:#6B4F4F; color:#fff; border:none;
+      padding:6px 12px; border-radius:8px; cursor:pointer;
+      transition:0.3s; font-size:13px;
+    }
+    button:hover { background-color:#A2836E; transform:translateY(-2px); }
+    .inline { display:inline; }
+    .back-btn {
+      display:inline-block; margin-top:25px;
+      background-color:#C69B7B; color:#fff;
+      padding:10px 16px; border-radius:8px;
+      text-decoration:none; transition:0.3s;
+    }
+    .back-btn:hover { background-color:#A2836E; transform:translateY(-2px); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Manager Leave Requests</h2>
+
+    <form method="GET">
+      <label for="dept">Department:</label>
+      <select name="department" id="dept" onchange="this.form.submit()">
+        {% comment %} departments is expected from the view as list of dicts:
+            [{'id': 'all', 'name': 'All'}, {'id': 1, 'name': 'Department 1'}, ...] {% endcomment %}
+        {% for dept in departments %}
+          <option value="{{ dept.id }}" {% if selected_dept|stringformat:"s" == dept.id|stringformat:"s" %}selected{% endif %}>
+            {{ dept.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </form>
+
+    <table>
+      <tr>
+        <th>Manager</th>
+        <th>Leave Type</th>
+        <th>From</th>
+        <th>To</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+      {% for lr in leaves %}
+      <tr>
+        <td>{{ lr.employee.emp_name }}</td>
+        <td>{{ lr.leave_type.leave_name }}</td>
+        <td>{{ lr.start_date }}</td>
+        <td>{{ lr.end_date }}</td>
+        <td>{{ lr.status }}</td>
+        <td>
+          <form class="inline" method="POST" action="{% url 'hr_approve_leave' lr.leave_id %}">
+            {% csrf_token %}
+            <button type="submit">Approve</button>
+          </form>
+          <form class="inline" method="POST" action="{% url 'hr_reject_leave' lr.leave_id %}">
+            {% csrf_token %}
+            <button type="submit" style="background-color:#C69B7B;">Reject</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+        {% if no_managers %}
+          <tr><td colspan="6" style="color:#b00; font-weight:600;">No managers found in this department</td></tr>
+        {% else %}
+          <tr><td colspan="6">No pending leave requests</td></tr>
+        {% endif %}
+      {% endfor %}
+    </table>
+
+    <div style="text-align:center;">
+      <a href="{% url 'hr_dashboard' %}" class="back-btn">&lt;&lt; Back to Dashboard</a>
+    </div>
+  </div>
+</body>
+</html>

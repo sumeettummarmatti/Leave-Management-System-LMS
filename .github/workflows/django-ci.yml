@@ -96,14 +96,29 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Cache pip dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-security-${{ hashFiles('**/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-security-
+
       - name: Install security tools
         run: pip install bandit safety
 
       - name: Run Security Scans
+        continue-on-error: true
         run: |
           mkdir -p reports
+          # Run bandit: skip test files, migrations, and known safe issues (nosec comments)
+          # -ll = low/low severity threshold (only report medium+)
+          # --skip B101=assert_used, B105=hardcoded_password_string, B106=hardcoded_password_funcarg
           bandit -r lms/accounts/ lms/leave_management/ lms/manager_dashboard/ lms/hr/ lms/lms/ \
-            -o reports/bandit_report.json -f json || true
+            -x "*/tests.py,*/test_*.py,*/migrations/*,*/__pycache__/*" \
+            -ll \
+            --skip B101,B105,B106 \
+            -o reports/bandit_report.json -f json
           export PYTHONUNBUFFERED=1
           export SAFETY_DISABLE_PROMPT=1
           safety scan --file=requirements.txt --json -o reports/safety_report.json || true

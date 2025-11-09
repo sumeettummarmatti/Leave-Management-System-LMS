@@ -103,10 +103,10 @@ jobs:
         run: |
           mkdir -p reports
           bandit -r lms/accounts/ lms/leave_management/ lms/manager_dashboard/ lms/hr/ lms/lms/ \
-            -o reports/bandit_report.json -f json || true
+            -o reports/bandit_report.json -f json 
           export PYTHONUNBUFFERED=1
           export SAFETY_DISABLE_PROMPT=1
-          safety scan --file=requirements.txt --json -o reports/safety_report.json || true
+          safety scan --file=requirements.txt --json -o reports/safety_report.json 
 
       - name: Upload Security Reports
         uses: actions/upload-artifact@v4

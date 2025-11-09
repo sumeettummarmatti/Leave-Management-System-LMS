@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>HR Dashboard</title>
+<style>
+body {
+    font-family: 'Poppins', sans-serif;
+    background: #F5EFE6;
+    margin:0; padding:0;
+    display:flex; justify-content:center; align-items:center; height:100vh;
+    color:#3E2C2C;
+}
+.container {
+    background:#FFFFFF; padding:40px 50px; border-radius:16px;
+    box-shadow:0 6px 20px rgba(107,79,79,0.15);
+    width:380px; text-align:center;
+}
+h2 { color:#6B4F4F; font-size:26px; margin-bottom:10px; }
+ul { list-style:none; padding:0; margin:0; }
+li { margin-bottom:12px; }
+a {
+    display:block; background-color:#6B4F4F; color:#FFF; text-decoration:none;
+    padding:10px; border-radius:8px; font-size:15px; transition:0.3s;
+}
+a:hover { background-color:#A2836E; transform:translateY(-2px); }
+li:last-child a { background-color:#C69B7B; }
+li:last-child a:hover { background-color:#A2836E; }
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Welcome, {{ emp_name }}!</h2>
+<ul>
+    <li><a href="{% url 'hr_set_leave_quota' %}">Set Leave Quota</a></li>
+    <li><a href="{% url 'hr_leave_requests' %}">View Leave Requests</a></li>
+    <li><a href="{% url 'logout' %}">Logout</a></li>
+</ul>
+</div>
+</body>
+</html>

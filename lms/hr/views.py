@@ -1,0 +1,137 @@
+from django.shortcuts import render, redirect
+from django.contrib import messages
+from django.utils import timezone
+from django.views.decorators.http import require_http_methods
+from leave_management.models import LeaveType, LeaveRequest
+from accounts.models import Employee
+
+# --- Helper Functions ---
+
+def _require_login(request):
+    if 'employee_id' not in request.session:
+        return redirect('login')
+    return None
+
+def _get_current_employee(request):
+    return Employee.objects.get(emp_id=request.session['employee_id'])
+
+def _require_hr(current_employee):
+    return current_employee.role_id == 4  # HR role_id
+
+# --- HR Views ---
+
+def hr_dashboard(request):
+    if (resp := _require_login(request)):
+        return resp
+    current_employee = _get_current_employee(request)
+    if not _require_hr(current_employee):
+        messages.error(request, "Access denied")
+        return redirect('home')
+
+    context = {
+        'emp_name': current_employee.emp_name,
+    }
+    return render(request, 'hr_dashboard.html', context)
+
+# Set leave quota page
+@require_http_methods(["GET", "POST"])
+def set_leave_quota(request):
+    if (resp := _require_login(request)):
+        return resp
+    current_employee = _get_current_employee(request)
+    if not _require_hr(current_employee):
+        messages.error(request, "Access denied")
+        return redirect('home')
+
+    leave_types = LeaveType.objects.all()
+
+    if request.method == 'POST':
+        for lt in leave_types:
+            max_days_str = request.POST.get(f'leave_{lt.leave_type_id}')
+            if max_days_str is not None:
+                try:
+                    lt.max_days = int(max_days_str)
+                    lt.save()
+                except ValueError:
+                    messages.error(request, f"Invalid value for {lt.leave_name}")
+        messages.success(request, "Leave quotas updated successfully")
+        return redirect('hr_set_leave_quota')
+
+    return render(request, 'hr_set_leave_quotas.html', {'leave_types': leave_types})
+
+# View manager leave requests
+def hr_leave_requests(request):
+    if (resp := _require_login(request)):
+        return resp
+    current_employee = _get_current_employee(request)
+    if not _require_hr(current_employee):
+        messages.error(request, "Access denied")
+        return redirect('home')
+
+    # Department dropdown: "All" + unique dept names for managers
+    dept_ids = Employee.objects.filter(role_id=2).values_list('dept_id', flat=True).distinct()
+    departments = [{'id': 'all', 'name': 'All'}]
+    for did in dept_ids:
+        emp = Employee.objects.filter(dept_id=did).first()
+        if emp:
+            departments.append({'id': did, 'name': f'Department {did}'})
+
+    selected_dept = request.GET.get('department', 'all')
+    leaves = LeaveRequest.objects.filter(status='Pending', employee__role_id=2)
+    if selected_dept != 'all':
+        leaves = leaves.filter(employee__dept_id=selected_dept)
+
+    context = {
+        'leaves': leaves,
+        'departments': departments,
+        'selected_dept': selected_dept,
+    }
+    return render(request, 'hr_leave_requests.html', context)
+
+# Approve manager leave
+@require_http_methods(["POST"])
+def hr_approve_leave(request, leave_id):
+    if (resp := _require_login(request)):
+        return resp
+    current_employee = _get_current_employee(request)
+    if not _require_hr(current_employee):
+        messages.error(request, "Access denied")
+        return redirect('home')
+
+    try:
+        lr = LeaveRequest.objects.get(pk=leave_id, status='Pending', employee__role_id=2)
+    except LeaveRequest.DoesNotExist:
+        messages.error(request, "Leave not found or already decided")
+        return redirect('hr_leave_requests')
+
+    lr.status = 'Approved'
+    lr.manager_comment = request.POST.get('comment', '')
+    lr.decided_at = timezone.now()
+    lr.save()
+
+    messages.success(request, "Leave approved")
+    return redirect('hr_leave_requests')
+
+# Reject manager leave
+@require_http_methods(["POST"])
+def hr_reject_leave(request, leave_id):
+    if (resp := _require_login(request)):
+        return resp
+    current_employee = _get_current_employee(request)
+    if not _require_hr(current_employee):
+        messages.error(request, "Access denied")
+        return redirect('home')
+
+    try:
+        lr = LeaveRequest.objects.get(pk=leave_id, status='Pending', employee__role_id=2)
+    except LeaveRequest.DoesNotExist:
+        messages.error(request, "Leave not found or already decided")
+        return redirect('hr_leave_requests')
+
+    lr.status = 'Rejected'
+    lr.manager_comment = request.POST.get('comment', '')
+    lr.decided_at = timezone.now()
+    lr.save()
+
+    messages.info(request, "Leave rejected")
+    return redirect('hr_leave_requests')

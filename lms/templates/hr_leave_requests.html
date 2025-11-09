@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Manager Leave Requests</title>
+<style>
+body { font-family:'Poppins',sans-serif; background:#F5EFE6; margin:0; padding:20px; color:#3E2C2C; }
+.container { background:#FFF; padding:30px; border-radius:16px; box-shadow:0 6px 20px rgba(107,79,79,0.15); max-width:800px; margin:0 auto; }
+h2 { color:#6B4F4F; margin-bottom:15px; text-align:center; }
+select { padding:8px 10px; border-radius:8px; border:1px solid #ccc; font-size:14px; margin-bottom:15px; }
+button { padding:6px 10px; border:none; border-radius:8px; background:#6B4F4F; color:#fff; cursor:pointer; font-size:13px; transition:0.3s; margin-left:5px; }
+button:hover { background:#A2836E; transform:translateY(-1px); }
+table { width:100%; border-collapse:collapse; margin-top:15px; }
+th, td { border-bottom:1px solid #ccc; padding:8px; text-align:left; font-size:14px; }
+th { background:#F5EFE6; }
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Pending Manager Leave Requests</h2>
+
+<form method="get">
+    <label>Department:</label>
+    <select name="department" onchange="this.form.submit()">
+        {% for dept in departments %}
+            <option value="{{ dept.id }}" {% if dept.id|stringformat:"s" == selected_dept|stringformat:"s" %}selected{% endif %}>
+                {{ dept.name }}
+            </option>
+        {% endfor %}
+    </select>
+</form>
+
+{% if leaves %}
+<table>
+    <tr>
+        <th>Manager</th>
+        <th>Leave Type</th>
+        <th>Start</th>
+        <th>End</th>
+        <th>Reason</th>
+        <th>Actions</th>
+    </tr>
+    {% for lr in leaves %}
+    <tr>
+        <td>{{ lr.employee.emp_name }}</td>
+        <td>{{ lr.leave_type.leave_name }}</td>
+        <td>{{ lr.start_date }}</td>
+        <td>{{ lr.end_date }}</td>
+        <td>{{ lr.reason }}</td>
+        <td>
+            <form method="post" action="{% url 'hr_approve_leave' lr.leave_id %}" style="display:inline;">
+                {% csrf_token %}
+                <input type="hidden" name="comment" value="Approved by HR">
+                <button type="submit">Approve</button>
+            </form>
+            <form method="post" action="{% url 'hr_reject_leave' lr.leave_id %}" style="display:inline;">
+                {% csrf_token %}
+                <input type="hidden" name="comment" value="Rejected by HR">
+                <button type="submit">Reject</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p style="text-align:center;margin-top:20px;">No pending manager leave requests.</p>
+{% endif %}
+
+<a href="{% url 'hr_dashboard' %}" style="display:block;margin-top:20px;text-align:center;color:#6B4F4F;">Back to Dashboard</a>
+</div>
+</body>
+</html>

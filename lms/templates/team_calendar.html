@@ -1,0 +1,100 @@
+<!-- templates/team_calendar.html -->
+
+<a href="{% url 'home' %}"><< Back to Dashboard</a>
+<hr>
+
+<style>
+    .calendar-grid {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .calendar-grid th, .calendar-grid td {
+        border: 1px solid #ccc;
+        padding: 8px;
+        vertical-align: top;
+        height: 100px;
+    }
+    .calendar-grid th {
+        background-color: #f4f4f4;
+        text-align: center;
+    }
+    .calendar-grid td {
+        width: 14.28%; /* 7 days a week */
+    }
+    .day-number {
+        font-weight: bold;
+        font-size: 1.2em;
+    }
+    .day-empty {
+        background-color: #f9f9f9;
+    }
+    .day-today .day-number {
+        color: #fff;
+        background-color: #007bff;
+        border-radius: 50%;
+        padding: 5px;
+        display: inline-block;
+        width: 30px;
+        height: 30px;
+        text-align: center;
+        line-height: 19px;
+    }
+    .leave-list {
+        list-style: none;
+        padding-left: 0;
+        margin-top: 5px;
+        font-size: 0.9em;
+    }
+    .leave-list li {
+        background-color: #ffebcc;
+        border-radius: 3px;
+        padding: 2px 5px;
+        margin-top: 3px;
+    }
+    .calendar-nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+</style>
+
+<div class="calendar-nav">
+    <a href="{% url 'team_calendar' %}?year={{ prev_year }}&month={{ prev_month }}">&lt;&lt; Previous Month</a>
+    <h2>{{ month_name }} {{ current_year }}</h2>
+    <a href="{% url 'team_calendar' %}?year={{ next_year }}&month={{ next_month }}">Next Month &gt;&gt;</a>
+</div>
+
+<table class="calendar-grid">
+    <thead>
+        <tr>
+            <th>Monday</th>
+            <th>Tuesday</th>
+            <th>Wednesday</th>
+            <th>Thursday</th>
+            <th>Friday</th>
+            <th>Saturday</th>
+            <th>Sunday</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for week in calendar_weeks %}
+        <tr>
+            {% for day_info in week %}
+                {% if day_info %}
+                    <td class="{% if day_info.is_today %}day-today{% endif %}">
+                        <div class="day-number">{{ day_info.day }}</div>
+                        <ul class="leave-list">
+                            {% for emp_name in day_info.leaves %}
+                            <li>{{ emp_name }}</li>
+                            {% endfor %}
+                        </ul>
+                    </td>
+                {% else %}
+                    <td class="day-empty"></td>
+                {% endif %}
+            {% endfor %}
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>

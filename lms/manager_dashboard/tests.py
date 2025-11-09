@@ -4,6 +4,8 @@ from django.urls import reverse
 from accounts.models import Employee
 from .models import Department, Role # <-- Import from this app
 import hashlib
+from leave_management.models import LeaveRequest, LeaveType
+from datetime import date
 
 # Helper function from your accounts app
 def hash_password(password):
@@ -67,3 +69,45 @@ class ManagerDashboardTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue('team_list' in response.context)
         self.assertEqual(len(response.context['team_list']), 2)
+
+    def test_manager_can_access_calendar(self):
+        """
+        Test that a manager can successfully view the team calendar page.
+        """
+        self.login_client(self.manager_user)
+        url = reverse('team_calendar')
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'team_calendar.html')
+
+    def test_calendar_shows_approved_leave(self):
+        """
+        Test that the calendar view context includes an employee on approved leave.
+        """
+        self.login_client(self.manager_user)
+
+        leave_type = LeaveType.objects.create(leave_name="Sick", max_days=10)
+        today = date.today()
+        LeaveRequest.objects.create(
+            employee=self.employee_user,
+            leave_type=leave_type,
+            start_date=today,
+            end_date=today,
+            status='Approved'
+        )
+
+        url = reverse('team_calendar') 
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 200)
+
+        calendar_data = response.context['calendar_weeks']
+        found = False
+        for week in calendar_data:
+            for day_info in week:
+                if day_info and day_info['day'] == today.day:
+                    self.assertIn(self.employee_user.emp_name, day_info['leaves'])
+                    found = True
+
+        self.assertTrue(found, "Approved leave was not found in the calendar context")

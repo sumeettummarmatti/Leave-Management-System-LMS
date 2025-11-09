@@ -7,10 +7,13 @@
     body { font-family:'Poppins', sans-serif; background:#F5EFE6; margin:0; padding:0; color:#3E2C2C;}
     .container { max-width:600px; margin:50px auto; padding:40px; background:#fff; border-radius:16px; box-shadow:0 6px 20px rgba(107,79,79,0.15);}
     h2 { color:#6B4F4F; text-align:center; margin-bottom:20px;}
-    label { display:block; margin-bottom:5px; color:#5A4646;}
-    select, input[type="text"], input[type="number"] {
+    label { display:block; margin-bottom:6px; color:#5A4646; font-weight:600; }
+    select, input[type="number"] {
       width:100%; padding:10px; border:1px solid #ccc; border-radius:8px; margin-bottom:15px; font-size:14px;
     }
+    .small-note { color: #6B4F4F; margin-bottom:10px; }
+    .row { display:flex; gap:12px; align-items:center; }
+    .row .half { flex:1; }
     button {
       display:inline-block; background-color:#6B4F4F; color:#fff; border:none;
       padding:10px 16px; border-radius:8px; cursor:pointer; transition:0.3s; font-size:15px;
@@ -18,38 +21,38 @@
     button:hover { background-color:#A2836E; transform:translateY(-2px);}
     .back-btn {
       display:inline-block; margin-top:20px; background-color:#C69B7B;
-      color:#fff; padding:10px 16px; border-radius:8px;
-      text-decoration:none; transition:0.3s;
+      color:#fff; padding:10px 16px; border-radius:8px; text-decoration:none; transition:0.3s;
     }
     .back-btn:hover { background-color:#A2836E; transform:translateY(-2px);}
+    .current-box {
+      background:#F7F3F1; padding:10px; border-radius:8px; border:1px solid #e6dfda;
+      font-weight:600; text-align:center;
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <h2>Set Leave Quotas</h2>
 
-    <form method="POST">
+    <form id="quotaForm" method="POST" onsubmit="prepareAndSubmit(event)">
       {% csrf_token %}
-      <label for="leave_type">Select Leave Type:</label>
-      <select id="leave_type" name="leave_type" onchange="updateQuota(this)">
+
+      <label for="leave_type">Choose Leave Type</label>
+      <select id="leave_type" name="leave_type" onchange="onLeaveTypeChange()">
         {% for lt in leave_types %}
           <option value="{{ lt.leave_type_id }}" data-days="{{ lt.max_days }}">{{ lt.leave_name }}</option>
         {% endfor %}
       </select>
 
-      <div id="current_quota_display" style="margin-bottom:15px;">
-        <strong>Current Quota:</strong> <span id="current_days"></span> days
-      </div>
+      <div class="small-note">Current quota for selected type:</div>
+      <div class="current-box" id="currentQuotaDisplay">-- days</div>
 
-      <h4 style="margin-top:25px;">Add / Update Leave:</h4>
-      <label for="new_leave_name">Leave Name:</label>
-      <input type="text" id="new_leave_name" name="new_leave_name" placeholder="Enter leave type name">
+      <label for="new_days" style="margin-top:16px;">New quota (days)</label>
+      <input type="number" id="new_days" name="new_days" min="0" placeholder="Enter new number of days" required>
 
-      <label for="new_leave_days">Max Days:</label>
-      <input type="number" id="new_leave_days" name="new_leave_days" placeholder="Enter days">
-
-      <div style="text-align:center; margin-top:15px;">
-        <button type="submit">Save</button>
+      <!-- hidden input will be created/updated by JS with name leave_<id> before submit -->
+      <div style="text-align:center; margin-top:18px;">
+        <button type="submit">Update Quota</button>
       </div>
     </form>
 
@@ -59,14 +62,52 @@
   </div>
 
   <script>
-    function updateQuota(sel) {
-      const selected = sel.options[sel.selectedIndex];
-      document.getElementById('current_days').innerText = selected.dataset.days || '0';
-    }
-    document.addEventListener('DOMContentLoaded', () => {
+    function onLeaveTypeChange() {
       const sel = document.getElementById('leave_type');
-      updateQuota(sel);
+      const opt = sel.options[sel.selectedIndex];
+      const days = opt.dataset.days || '0';
+      document.getElementById('currentQuotaDisplay').innerText = days + ' days';
+      // prefill new_days with current value for convenience (optional)
+      document.getElementById('new_days').value = days;
+    }
+
+    // Called on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      onLeaveTypeChange();
     });
+
+    // Before submitting, create/update hidden input named `leave_<id>` to match backend expectation
+    function prepareAndSubmit(event) {
+      // allow HTML5 constraint validation to run first
+      if (!event.target.checkValidity()) {
+        return; // let browser show validation UI
+      }
+
+      event.preventDefault(); // we'll submit manually after preparing input
+
+      const sel = document.getElementById('leave_type');
+      const selectedId = sel.value;
+      const newDays = document.getElementById('new_days').value;
+
+      if (selectedId === '' || newDays === '') {
+        alert('Please choose a leave type and enter the new quota.');
+        return;
+      }
+
+      // Remove existing hidden inputs matching pattern leave_*
+      const existing = document.querySelectorAll('input[name^="leave_"]');
+      existing.forEach(i => i.remove());
+
+      // Create the input with the expected name
+      const hidden = document.createElement('input');
+      hidden.type = 'hidden';
+      hidden.name = 'leave_' + selectedId;   // matches view: request.POST.get(f'leave_{id}')
+      hidden.value = newDays;
+      document.getElementById('quotaForm').appendChild(hidden);
+
+      // Submit the form normally
+      document.getElementById('quotaForm').submit();
+    }
   </script>
 </body>
 </html>

@@ -1,12 +1,15 @@
 import time
 import requests
+from datetime import datetime, timedelta
 
 BASE_URL = "http://127.0.0.1:8000/api/leave/apply"
 HEADERS = {"Authorization": "Bearer <your_token_here>"}
+tomorrow = (datetime.now().date() + timedelta(days=1)).isoformat()
+day_after = (datetime.now().date() + timedelta(days=2)).isoformat()
 DATA = {
     "leave_type": "Casual",
-    "from_date": "2025-11-12",
-    "to_date": "2025-11-13",
+    "from_date": tomorrow,
+    "to_date": day_after,
     "reason": "Personal"
 }
 

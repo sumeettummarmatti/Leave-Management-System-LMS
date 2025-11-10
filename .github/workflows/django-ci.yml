@@ -193,7 +193,7 @@ jobs:
           SUCCESS_THRESHOLD: 99.0
         run: |
           echo "Running TC-NF-01 (Response Time)..."
-          python lms/tests/test_response_time.py || exit 1
+          python lms/tests/test_performance_leave_submission.py || exit 1
 
           echo "Running TC-NF-02 (System Availability)..."
           python lms/tests/test_system_availability.py || exit 1

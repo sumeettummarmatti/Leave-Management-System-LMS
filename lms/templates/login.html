@@ -81,12 +81,47 @@
       text-decoration: underline;
       color: #A2836E;
     }
+
+    /* ✅ Message styles */
+.messages {
+  margin-bottom: 15px;
+}
+
+.alert {
+  padding: 10px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+.alert-error {
+  background-color: #F8D7DA;
+  color: #842029;
+  border: 1px solid #F5C2C7;
+}
+
+.alert-success {
+  background-color: #D1E7DD;
+  color: #0F5132;
+  border: 1px solid #BADBCC;
+}
+
   </style>
 </head>
 <body>
+
   <form method="POST">
     {% csrf_token %}
     <h2>Login</h2>
+
+    {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
 
     <input type="email" name="email" placeholder="Email" required>
     <input type="password" name="password" placeholder="Password" required>

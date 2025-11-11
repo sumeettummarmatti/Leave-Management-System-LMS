@@ -1,32 +1,195 @@
-<a href="{% url 'home' %}"><< Back to Dashboard</a>
-<hr>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Leave Balances</title>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #F5EFE6;
+            margin: 0;
+            padding: 20px;
+            color: #3E2C2C;
+        }
+        .container {
+            background: #FFFFFF;
+            padding: 40px 50px;
+            border-radius: 16px;
+            box-shadow: 0 6px 20px rgba(107, 79, 79, 0.15);
+            width: 90%;
+            max-width: 1200px;
+            margin: 20px auto;
+            text-align: center;
+        }
+        h2 {
+            color: #6B4F4F;
+            font-size: 26px;
+            margin-bottom: 20px;
+        }
+        h3 {
+            color: #A2836E;
+            font-size: 20px;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        .back-link {
+            display: block;
+            text-align: left;
+            margin-bottom: 20px;
+            color: #6B4F4F;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
 
-<h2>Team Leave Balances</h2>
+        .filter-form {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .filter-form label {
+            font-weight: bold;
+            color: #5A4646;
+        }
+        .filter-form select, .filter-form button {
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+        }
+        .filter-form button {
+            background-color: #6B4F4F;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .filter-form button:hover {
+            background-color: #A2836E;
+        }
 
-{% for team_member in team_list %}
-    <h3>{{ team_member.name }}</h3>
-    <table border="1" style="width: 400px; border-collapse: collapse;">
-        <thead>
-            <tr style="background-color: #f0f0f0;">
-                <th style="padding: 8px;">Leave Type</th>
-                <th style="padding: 8px;">Total Allotment</th>
-                <th style="padding: 8px;">Days Taken</th>
-                <th style="padding: 8px;">Days Remaining</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for item in team_member.balances %}
-                <tr>
-                    <td style="padding: 8px;">{{ item.name }}</td>
-                    <td style="padding: 8px; text-align: center;">{{ item.max }}</td>
-                    <td style="padding: 8px; text-align: center;">{{ item.taken }}</td>
-                    <td style="padding: 8px; text-align: center;">
-                        <strong>{{ item.balance }}</strong>
-                    </td>
-                </tr>
+        .employee-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            text-align: left;
+        }
+        
+        .employee-card {
+            background: #fdfdfd;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .balance-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .balance-table th, .balance-table td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+        }
+        .balance-table th {
+            background-color: #f4f4f4;
+        }
+        .balance-table td:not(:first-child) {
+            text-align: center;
+        }
+        .balance-table strong {
+            font-size: 1.1em;
+            color: #3E2C2C;
+        }
+
+        button {
+      background-color:#6B4F4F; color:#fff; border:none;
+      padding:6px 12px; border-radius:8px; cursor:pointer;
+      transition:0.3s; font-size:13px;
+    }
+    button:hover { background-color:#A2836E; transform:translateY(-2px); }
+    .inline { display:inline; }
+    .back-btn {
+      display:inline-block; margin-top:25px;
+      background-color:#C69B7B; color:#fff;
+      padding:10px 16px; border-radius:8px;
+      text-decoration:none; transition:0.3s;
+    }
+    .back-btn:hover { background-color:#A2836E; transform:translateY(-2px); }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div style="text-align:left;">
+            <a href="{% url 'hr_dashboard' %}" class="back-btn">&lt;&lt; Back to Dashboard</a>
+        </div>
+        <h2>Team Leave Balances</h2>
+
+        <form method="GET" action="{% url 'team_balances' %}" class="filter-form">
+            <label for="role_filter">Filter by Role:</label>
+            <select name="role_id" id="role_filter">
+                <option value="all" {% if selected_role_id == 'all' %}selected{% endif %}>
+                    All Roles
+                </option>
+                {% for role in all_roles %}
+                    <option value="{{ role.role_id }}" {% if role.role_id|stringformat:"s" == selected_role_id %}selected{% endif %}>
+                        {{ role.role_name }}
+                    </option>
+                {% endfor %}
+            </select>
+            <button type="submit">Filter</button>
+        </form>
+
+        <div class="employee-grid">
+            
+            {% for team_member in team_list %}
+                <div class="employee-card">
+                    <h3>{{ team_member.name }}</h3>
+                    
+                    <table class="balance-table">
+                        <thead>
+                            <tr>
+                                <th>Leave Type</th>
+                                <th>Total Allotment</th>
+                                <th>Days Taken</th>
+                                <th>Days Remaining</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in team_member.balances %}
+                                <tr>
+                                    <td>{{ item.name }}</td>
+                                    <td>{{ item.max }}</td>
+                                    <td>{{ item.taken }}</td>
+                                    <td>
+                                        <strong>{{ item.balance }}</strong>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="4">No balance information available.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
             {% empty %}
-                <tr><td colspan="4">No balance information available.</td></tr>
+                <p>No employees found matching this filter.</p>
             {% endfor %}
-        </tbody>
-    </table>
-    <br> {% endfor %}
+
+        </div> 
+    </div>
+
+</body>
+</html>

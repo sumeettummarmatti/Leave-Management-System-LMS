@@ -1,14 +1,9 @@
-# manager_dashboard/views.py
 from django.shortcuts import render, redirect
 from accounts.models import Employee
 from leave_management.models import LeaveType, LeaveRequest
 import calendar
 from datetime import date, timedelta
-from django.db.models import Q
 from .models import Role
-
-# --- Import from THIS app's models ---
-from .models import Role 
 
 def team_balances_view(request):
     if 'employee_id' not in request.session:
@@ -19,26 +14,32 @@ def team_balances_view(request):
     except Employee.DoesNotExist:
         return redirect('logout_view')
 
-    # --- PERMISSION CHECK (Corrected) ---
+    
     try:
-        # Get the role object by its ID
         user_role = Role.objects.get(role_id=current_employee.role_id)
     except Role.DoesNotExist:
-        return redirect('home') # Role not found, send to home
+        return redirect('home') 
 
-    # Check the role's name
     if user_role.role_name not in ['Manager', 'Admin']:
         return redirect('home')
-
-    # --- GET DATA FOR ALL EMPLOYEES ---
-    team_members = Employee.objects.all().order_by('emp_name')
+    all_roles = Role.objects.all().order_by('role_name')
+    selected_role_id = request.GET.get('role_id', 'all') 
+    team_members = Employee.objects.all()
+    if selected_role_id != 'all':
+        try:
+            team_members = team_members.filter(role_id=int(selected_role_id))
+        except ValueError:
+            pass
+            
+    team_members = team_members.order_by('emp_name')
     
     team_balances_list = []
     for member in team_members:
-        # --- This is the COPIED balance logic ---
-        all_leave_types = LeaveType.objects.all()
+        
+        all_leave_types = LeaveType.objects.filter(role_id=member.role_id)
+        
         approved_requests = LeaveRequest.objects.filter(
-            employee=member,
+            employee=member, 
             status='Approved'
         )
         
@@ -57,7 +58,6 @@ def team_balances_view(request):
                 'taken': total_days_taken,
                 'balance': remaining_balance
             })
-        # --- End of COPIED logic ---
         
         team_balances_list.append({
             'name': member.emp_name,
@@ -65,7 +65,9 @@ def team_balances_view(request):
         })
         
     context = {
-        'team_list': team_balances_list
+        'team_list': team_balances_list,
+        'all_roles': all_roles,              
+        'selected_role_id': selected_role_id 
     }
     return render(request, 'team_balances.html', context)
 
@@ -78,13 +80,11 @@ def team_calendar_view(request):
     except Employee.DoesNotExist:
         return redirect('logout_view')
 
-    # --- PERMISSION CHECK ---
-    # We check the role from this app's models.py
     try:
-        # We use the role_id from the Employee model
+       
         user_role = Role.objects.get(role_id=current_employee.role_id)
     except Role.DoesNotExist:
-        return redirect('home') # Role not found, send to home
+        return redirect('home')
 
     if user_role.role_name not in ['Manager', 'Admin']:
         return redirect('home')

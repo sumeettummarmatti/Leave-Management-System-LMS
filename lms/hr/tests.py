@@ -1,3 +1,4 @@
+# lms/hr/tests.py
 from django.test import TestCase, Client
 from django.urls import reverse
 from django.contrib.messages import get_messages
@@ -6,6 +7,12 @@ from accounts.models import Employee
 from leave_management.models import LeaveType, LeaveRequest
 from django.utils import timezone
 from accounts.models import PasswordPolicy
+
+# --- FIX 1: ADD THIS IMPORT (fixes NameError) ---
+from accounts.password_policy_defaults import ACTIVE_PASSWORD_POLICY
+# --- IMPORT FOR METRICS TEST ---
+from manager_dashboard.models import Department, Role
+
 
 # In views, don't save to DB, just use ACTIVE_PASSWORD_POLICY
 policy = PasswordPolicy(
@@ -121,10 +128,60 @@ class HRViewTests(TestCase):
         response = self.client.get(reverse("hr_leave_requests"))
         self.assertEqual(response.status_code, 302)  # Redirect
         self.assertIn('/home/', response.url)
+    
+    # --- THIS IS YOUR NEW TEST ---
+    def test_hr_metrics_dashboard_view(self):
+        """
+        Test that the HR metrics dashboard calculates and displays key metrics.
+        """
+        dept_eng = Department.objects.create(dept_name="Engineering")
+        role_dev = Role.objects.create(role_name="Developer")
+        
+        dev_user = Employee.objects.create(
+            emp_name="Dev User",
+            email="dev@example.com",
+            password="hashed",
+            dept_id=dept_eng.dept_id,
+            role_id=role_dev.role_id,
+            joining_date=date.today()
+        )
+        
+        # This is the 1st pending request (from setUp)
+        # self.leave_request is pending
 
+        # Create an approved leave for today
+        LeaveRequest.objects.create(
+            employee=self.manager,
+            leave_type=self.leave_type,
+            start_date=date.today(),
+            end_date=date.today(),
+            status='Approved'
+        )
+        
+        # Create a 2nd pending leave
+        LeaveRequest.objects.create(
+            employee=dev_user,
+            leave_type=self.leave_type,
+            start_date=date.today(),
+            end_date=date.today(),
+            status='Pending'
+        )
 
-from django.urls import reverse
-from accounts.password_policy_defaults import ACTIVE_PASSWORD_POLICY
+        # --- Test the NEW URL ---
+        response = self.client.get(reverse("hr_metrics"))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'hr_metrics.html')
+
+        # Check the "At-a-Glance" metrics
+        metrics = response.context['metrics']
+        self.assertEqual(metrics['on_leave_today'], 1)
+        
+        # --- FIX 2: Correct assertion ---
+        # We have TWO pending requests (from setUp and this test)
+        self.assertEqual(metrics['pending_requests'], 2) 
+        
+        self.assertEqual(metrics['total_days_ytd'], 1)
+
 
 class HRPasswordPolicyTests(TestCase):
     def setUp(self):

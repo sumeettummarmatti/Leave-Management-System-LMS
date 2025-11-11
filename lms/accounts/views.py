@@ -12,6 +12,10 @@ from django.views.decorators.http import require_http_methods
 from django.utils.dateparse import parse_date
 from .password_policy import validate_password_against_policy  # add this import
 from .models import PasswordPolicy
+from .utils import mark_user_logged_in, mark_user_logged_out, is_user_logged_in_elsewhere
+from django.contrib.messages import get_messages
+
+
 
 # Optional: simple hashing
 def hash_password(password):
@@ -69,18 +73,38 @@ def register(request):
 
 
 def login_view(request):
+
+    storage = get_messages(request)
+    for _ in storage:
+        pass 
+
     if request.method == 'POST':
         email = request.POST['email']
         password = hash_password(request.POST['password'])
 
         try:
             emp = Employee.objects.get(email=email, password=password)
+
+            # Ensure session key exists
+            if not request.session.session_key:
+                request.session.create()
+
+            # Check if already logged in elsewhere
+            if is_user_logged_in_elsewhere(email, request.session.session_key):
+                messages.error(request, 'This account is already logged in on another device.')
+                return redirect('login')
+
+            # Normal login flow
             request.session['employee_id'] = emp.emp_id
             request.session['employee_name'] = emp.emp_name
-            # Persist role for authorization and conditional UI
             request.session['role_id'] = emp.role_id
+            request.session.save()
+
+            mark_user_logged_in(email, request.session.session_key)
+
             messages.success(request, f'Welcome, {emp.emp_name}!')
             return redirect('home')
+
         except Employee.DoesNotExist:
             messages.error(request, 'Invalid email or password')
             return redirect('login')
@@ -88,11 +112,25 @@ def login_view(request):
     return render(request, 'login.html')
 
 
+
 def logout_view(request):
+    email = None
+    if 'employee_id' in request.session:
+        emp_id = request.session.get('employee_id')
+        emp = Employee.objects.filter(emp_id=emp_id).first()
+        if emp:
+            email = emp.email
+
     django_logout(request)
     request.session.flush()
+
+    if email:
+        from .utils import mark_user_logged_out
+        mark_user_logged_out(email)
+
     messages.success(request, 'You have been logged out.')
     return redirect('login')
+
 
 
 def home(request):

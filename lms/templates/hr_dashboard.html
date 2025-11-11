@@ -32,6 +32,7 @@ li:last-child a:hover { background-color:#A2836E; }
 <div class="container">
 <h2>Welcome, {{ emp_name }}!</h2>
 <ul>
+    <li><a href="{% url 'hr_metrics' %}">View Leave Metrics</a></li>
     <li><a href="{% url 'hr_set_leave_quota' %}">Set Leave Quotas</a></li>
     <li><a href="{% url 'hr_leave_requests' %}">View Manager Leave Requests</a></li>
     <li><a href="{% url 'update_password_policy' %}">Update Password Policy</a></li>

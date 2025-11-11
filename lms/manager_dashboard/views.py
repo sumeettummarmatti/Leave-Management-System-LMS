@@ -1,4 +1,3 @@
-# manager_dashboard/views.py
 from django.shortcuts import render, redirect
 from accounts.models import Employee
 from leave_management.models import LeaveType, LeaveRequest

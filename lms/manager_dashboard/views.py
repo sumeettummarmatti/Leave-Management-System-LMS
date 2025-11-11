@@ -4,7 +4,6 @@ from accounts.models import Employee
 from leave_management.models import LeaveType, LeaveRequest
 import calendar
 from datetime import date, timedelta
-from django.db.models import Q
 from .models import Role
 
 def team_balances_view(request):
@@ -16,7 +15,7 @@ def team_balances_view(request):
     except Employee.DoesNotExist:
         return redirect('logout_view')
 
-    # --- PERMISSION CHECK ---
+    
     try:
         user_role = Role.objects.get(role_id=current_employee.role_id)
     except Role.DoesNotExist:
@@ -24,15 +23,20 @@ def team_balances_view(request):
 
     if user_role.role_name not in ['Manager', 'Admin']:
         return redirect('home')
-
-    # --- GET DATA FOR ALL EMPLOYEES ---
-    team_members = Employee.objects.all().order_by('emp_name')
+    all_roles = Role.objects.all().order_by('role_name')
+    selected_role_id = request.GET.get('role_id', 'all') 
+    team_members = Employee.objects.all()
+    if selected_role_id != 'all':
+        try:
+            team_members = team_members.filter(role_id=int(selected_role_id))
+        except ValueError:
+            pass
+            
+    team_members = team_members.order_by('emp_name')
     
     team_balances_list = []
     for member in team_members:
         
-        # --- THIS IS THE FIX ---
-        # Get only the leave types for *that specific member's role*
         all_leave_types = LeaveType.objects.filter(role_id=member.role_id)
         
         approved_requests = LeaveRequest.objects.filter(
@@ -62,7 +66,9 @@ def team_balances_view(request):
         })
         
     context = {
-        'team_list': team_balances_list
+        'team_list': team_balances_list,
+        'all_roles': all_roles,              
+        'selected_role_id': selected_role_id 
     }
     return render(request, 'team_balances.html', context)
 

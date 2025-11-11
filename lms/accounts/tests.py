@@ -194,15 +194,31 @@ class LockoutHelpersTests(TestCase):
 		self.assertEqual(get_remaining_attempts(self.email), ACTIVE_LOCKOUT_POLICY.max_failed_attempts)
 
 	def test_lockout_expires_after_duration(self):
-		ACTIVE_LOCKOUT_POLICY.max_failed_attempts = 1
-		ACTIVE_LOCKOUT_POLICY.lockout_duration_minutes = 0
+		# Use uniform default duration of 2 minutes and simulate time progression
+		from datetime import timedelta
+		from django.utils import timezone as django_timezone
+		start = django_timezone.now()
 
-		record_failed_attempt(self.email)
-		_ = check_account_lockout(self.email)
-		time.sleep(0.05)
-		is_locked_after, remaining = check_account_lockout(self.email)
-		self.assertFalse(is_locked_after)
-		self.assertEqual(remaining, 0)
+		ACTIVE_LOCKOUT_POLICY.max_failed_attempts = 1
+		ACTIVE_LOCKOUT_POLICY.lockout_duration_minutes = 2
+
+		# First, create lock at t = start
+		from unittest.mock import patch
+		with patch("accounts.lockout_helpers.timezone") as mock_tz:
+			mock_tz.now.return_value = start
+			# record failed attempt to trigger lock
+			record_failed_attempt(self.email)
+
+			# At start + 1 minute, still locked
+			mock_tz.now.return_value = start + timedelta(minutes=1)
+			is_locked_mid, _ = check_account_lockout(self.email)
+			self.assertTrue(is_locked_mid)
+
+			# After 2 minutes (+1s), unlocked
+			mock_tz.now.return_value = start + timedelta(minutes=2, seconds=1)
+			is_locked_end, remaining = check_account_lockout(self.email)
+			self.assertFalse(is_locked_end)
+			self.assertEqual(remaining, 0)
 
 
 # -------------------- Account Lockout: Admin Configuration View --------------------

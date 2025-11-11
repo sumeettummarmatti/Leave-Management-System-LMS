@@ -1,0 +1,5 @@
+2025-11-11 12:24:32,213 - INFO - Login attempt for email: raya@example.com
+2025-11-11 12:24:32,971 - INFO - User raya@example.com found in database
+2025-11-11 12:24:33,529 - INFO - User raya@example.com logged in successfully
+2025-11-11 12:24:48,975 - INFO - Logout attempt for raya@example.com
+2025-11-11 12:24:49,135 - INFO - User raya@example.com logged out successfully

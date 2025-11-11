@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth import logout as django_logout
 from .models import Employee
-from datetime import date
+from datetime import date, datetime
 import hashlib
 from leave_management.models import LeaveType, LeaveRequest
 from django.utils import timezone
@@ -14,8 +14,25 @@ from .password_policy import validate_password_against_policy  # add this import
 from .models import PasswordPolicy
 from .utils import mark_user_logged_in, mark_user_logged_out, is_user_logged_in_elsewhere
 from django.contrib.messages import get_messages
+import logging
+import os
+
+#Configure Logging
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
+
+log_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs")
+os.makedirs(log_dir, exist_ok=True)
+
+log_filename = os.path.join(log_dir, f"lms_log_{datetime.now().strftime('%Y%m%d')}.log")
+file_handler = logging.FileHandler(log_filename, mode='a', encoding='utf-8')
 
 
+formatter = logging.Formatter('%(asctime)s - %(levelname)s - %(message)s')
+file_handler.setFormatter(formatter)
+
+if not logger.handlers:
+    logger.addHandler(file_handler)
 
 # Optional: simple hashing
 def hash_password(password):
@@ -80,10 +97,12 @@ def login_view(request):
 
     if request.method == 'POST':
         email = request.POST['email']
+        logger.info(f"Login attempt for email: {email}")
         password = hash_password(request.POST['password'])
 
         try:
             emp = Employee.objects.get(email=email, password=password)
+            logger.info(f"User {email} found in database")
 
             # Ensure session key exists
             if not request.session.session_key:
@@ -91,6 +110,7 @@ def login_view(request):
 
             # Check if already logged in elsewhere
             if is_user_logged_in_elsewhere(email, request.session.session_key):
+                logger.warning(f"Duplicate login detected for {email}")
                 messages.error(request, 'This account is already logged in on another device.')
                 return redirect('login')
 
@@ -101,11 +121,13 @@ def login_view(request):
             request.session.save()
 
             mark_user_logged_in(email, request.session.session_key)
+            logger.info(f"User {email} logged in successfully")
 
             messages.success(request, f'Welcome, {emp.emp_name}!')
             return redirect('home')
 
         except Employee.DoesNotExist:
+            logger.error(f"Failed login attempt for {email}")
             messages.error(request, 'Invalid email or password')
             return redirect('login')
 
@@ -120,6 +142,8 @@ def logout_view(request):
         emp = Employee.objects.filter(emp_id=emp_id).first()
         if emp:
             email = emp.email
+    
+    logger.info(f"Logout attempt for {email or 'Unknown user'}")
 
     django_logout(request)
     request.session.flush()
@@ -127,6 +151,7 @@ def logout_view(request):
     if email:
         from .utils import mark_user_logged_out
         mark_user_logged_out(email)
+        logger.info(f"User {email} logged out successfully")
 
     messages.success(request, 'You have been logged out.')
     return redirect('login')

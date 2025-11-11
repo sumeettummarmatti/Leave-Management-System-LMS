@@ -7,9 +7,26 @@ from django.utils.dateparse import parse_date
 from django.core.mail import send_mail
 from django.conf import settings
 from .models import LeaveType, LeaveRequest
+import logging
+import os
+from datetime import datetime
 
 
+# Configure Logging
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
 
+log_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs")
+os.makedirs(log_dir, exist_ok=True)
+
+log_filename = os.path.join(log_dir, f"leave_log_{datetime.now().strftime('%Y%m%d')}.log")
+file_handler = logging.FileHandler(log_filename, mode='a', encoding='utf-8')
+
+formatter = logging.Formatter('%(asctime)s - %(levelname)s - %(message)s')
+file_handler.setFormatter(formatter)
+
+if not logger.handlers:
+    logger.addHandler(file_handler)
 
 
 def leave_balance_view(request):
@@ -81,10 +98,15 @@ def _require_manager(current_employee):
 def apply_for_leave(request):
     if (resp := _require_login(request)): return resp
     current_employee = _get_current_employee(request)
+    logger.info(f"{current_employee.email} opened Apply Leave page")
+
     if request.method == 'POST':
         leave_type_id = request.POST.get('leave_type_id')
         start_date_str = request.POST.get('start_date')
         end_date_str = request.POST.get('end_date')
+
+        logger.info(f"Leave apply attempt by {current_employee.email} | Type ID: {leave_type_id} | Dates: {start_date_str} to {end_date_str}")
+
         start_dt = parse_date(start_date_str)
         end_dt = parse_date(end_date_str)
 
@@ -108,6 +130,7 @@ def apply_for_leave(request):
             status='Pending'
         )
         messages.success(request, 'Leave request submitted.')
+        logger.info(f"Leave request submitted by {current_employee.email}")
         return redirect('leave_history')
 
     leave_types = LeaveType.objects.filter(role_id=current_employee.role_id)
@@ -136,6 +159,7 @@ def approve_leave(request, leave_id):
     lr.manager_comment = comment
     lr.decided_at = timezone.now()
     lr.save()
+    logger.info(f"Leave {leave_id} approved by {current_employee.email} for {lr.employee.email}")
 
     send_mail(
         subject='Your leave request has been Approved',
@@ -161,6 +185,7 @@ def reject_leave(request, leave_id):
     lr.manager_comment = comment
     lr.decided_at = timezone.now()
     lr.save()
+    logger.warning(f"Leave {leave_id} rejected by {current_employee.email} for {lr.employee.email}")
 
     send_mail(
         subject='Your leave request has been Rejected',

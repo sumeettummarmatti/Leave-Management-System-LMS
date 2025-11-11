@@ -1,11 +1,13 @@
 from django.urls import path
 from . import views
+from . import lockout_views
 
 urlpatterns = [
     path('register/', views.register, name='register'),
     path('login/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
-    path('home/', views.home, name='home')
+    path('home/', views.home, name='home'),
+    path('configure-lockout/', lockout_views.configure_account_lockout, name='configure_account_lockout'),
     # path('my-balance/', views.leave_balance_view, name='leave_balance'),
     # path('my-history/', views.leave_history_view, name='leave_history'),
     # path('apply-leave/', views.apply_for_leave, name='apply_leave'),

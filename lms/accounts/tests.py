@@ -67,13 +67,23 @@ class AccountsViewTests(TestCase):
     
     
     # -------------------- Login tests --------------------
-    def test_login_success(self):
+    @patch('accounts.views.is_user_logged_in_elsewhere', return_value=False)
+    def test_login_success(self, mock_is_logged_in_elsewhere):
         response = self.client.post(reverse("login"), {
             "email": self.employee.email,
             "password": self.password_plain
-        })
+        })  # follow the redirect to home
+
+        # Now grab the session from the client after following redirects
+        session = self.client.session
+
+        # Should redirect to home
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(self.client.session["employee_id"], self.employee.emp_id)
+        self.assertRedirects(response, reverse("home"))
+        self.assertIn("employee_id", session)
+        self.assertEqual(session["employee_id"], self.employee.emp_id)
+
+
 
     def test_login_invalid_credentials(self):
         response = self.client.post(reverse("login"), {
@@ -124,3 +134,28 @@ class AccountsViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "home.html")
         self.assertContains(response, self.employee.emp_name)
+
+
+    def test_multiple_logins_denied(self):
+        """Ensure that the same user cannot log in twice concurrently."""
+        # First login should succeed
+        response1 = self.client.post(reverse("login"), {
+            "email": self.employee.email,
+            "password": self.password_plain
+        })
+        self.assertEqual(response1.status_code, 302)
+        self.assertIn("employee_id", self.client.session)
+
+        # Simulate another client (like a second browser)
+        second_client = Client()
+        response2 = second_client.post(reverse("login"), {
+            "email": self.employee.email,
+            "password": self.password_plain
+        }, follow=True)
+
+        # Expect denial of second login
+        messages = [m.message for m in get_messages(response2.wsgi_request)]
+        self.assertTrue(any("already logged in" in msg.lower() for msg in messages))
+
+        # Ensure the second session did NOT set employee_id
+        self.assertNotIn("employee_id", second_client.session)

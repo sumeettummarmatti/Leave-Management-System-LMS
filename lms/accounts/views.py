@@ -10,7 +10,8 @@ from django.core.mail import send_mail
 from django.conf import settings
 from django.views.decorators.http import require_http_methods
 from django.utils.dateparse import parse_date
-
+from .password_policy import validate_password_against_policy  # add this import
+from .models import PasswordPolicy
 
 # Optional: simple hashing
 def hash_password(password):
@@ -34,6 +35,15 @@ def register(request):
             messages.error(request, 'Email already registered')
             return redirect('register')
 
+        # --- Password policy validation ---
+        try:
+            validate_password_against_policy(password)
+        except Exception as e:
+            # e.messages is a list of strings → join them
+            messages.error(request, "Password validation failed: " + " ".join(e.messages))
+            return redirect('register')
+
+        # --- Everything okay, create employee ---
         Employee.objects.create(
             emp_name=emp_name,
             email=email,
@@ -55,6 +65,7 @@ def register(request):
     roles = [(1, 'Intern'), (2, 'Manager'), (3, 'Developer'), (4, 'HR')]
 
     return render(request, 'register.html', {'departments': departments, 'roles': roles})
+
 
 
 def login_view(request):

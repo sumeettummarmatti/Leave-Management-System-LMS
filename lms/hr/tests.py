@@ -5,6 +5,16 @@ from datetime import date
 from accounts.models import Employee
 from leave_management.models import LeaveType, LeaveRequest
 from django.utils import timezone
+from accounts.models import PasswordPolicy
+
+# In views, don't save to DB, just use ACTIVE_PASSWORD_POLICY
+policy = PasswordPolicy(
+    min_length=8,
+    require_uppercase=True,
+    require_lowercase=True,
+    require_digit=True,
+    require_special=False
+)
 
 class HRViewTests(TestCase):
     def setUp(self):
@@ -111,3 +121,51 @@ class HRViewTests(TestCase):
         response = self.client.get(reverse("hr_leave_requests"))
         self.assertEqual(response.status_code, 302)  # Redirect
         self.assertIn('/home/', response.url)
+
+
+from django.urls import reverse
+from accounts.password_policy_defaults import ACTIVE_PASSWORD_POLICY
+
+class HRPasswordPolicyTests(TestCase):
+    def setUp(self):
+        # Create HR employee
+        self.hr = Employee.objects.create(
+            emp_name="HR User",
+            email="hr@example.com",
+            password="hashed",
+            dept_id=5,
+            role_id=4,  # HR
+            joining_date=date.today()
+        )
+
+        # Client and session
+        self.client = Client()
+        session = self.client.session
+        session['employee_id'] = self.hr.emp_id
+        session.save()
+
+    def test_update_password_policy(self):
+        # New policy values
+        data = {
+            'min_length': 12,
+            'require_uppercase': True,
+            'require_lowercase': True,
+            'require_digit': True,
+            'require_special': True
+        }
+
+        response = self.client.post(reverse('update_password_policy'), data, follow=True)
+
+        # Check redirect
+        self.assertEqual(response.status_code, 200)
+
+        # Messages check
+        messages = [m.message for m in get_messages(response.wsgi_request)]
+        self.assertTrue(any("Password policy updated successfully" in m for m in messages))
+
+        # Check that ACTIVE_PASSWORD_POLICY is updated
+        self.assertEqual(ACTIVE_PASSWORD_POLICY.min_length, 12)
+        self.assertTrue(ACTIVE_PASSWORD_POLICY.require_uppercase)
+        self.assertTrue(ACTIVE_PASSWORD_POLICY.require_lowercase)
+        self.assertTrue(ACTIVE_PASSWORD_POLICY.require_digit)
+        self.assertTrue(ACTIVE_PASSWORD_POLICY.require_special)

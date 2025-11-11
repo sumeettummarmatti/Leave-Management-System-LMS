@@ -1,13 +1,17 @@
 from django.test import TestCase, Client
 from django.urls import reverse
 from django.contrib.messages import get_messages
+from django.db import transaction, IntegrityError
 from accounts.models import Employee
 from accounts.views import hash_password
 from datetime import date
+from accounts.models import PasswordPolicy
+from unittest.mock import patch
+
 
 class EmployeeModelTests(TestCase):
     def test_str_method_returns_name(self):
-        emp = Employee(emp_id=1, emp_name="Alice", email="alice@example.com", password="hashedpass")  # nosec B106
+        emp = Employee(emp_name="Alice", email="alice@example.com", password="hashedpass")  # nosec B106
         self.assertEqual(str(emp), "Alice")
 
     def test_hash_password_consistency(self):
@@ -20,9 +24,8 @@ class EmployeeModelTests(TestCase):
 class AccountsViewTests(TestCase):
     def setUp(self):
         self.client = Client()
-        self.password_plain = "secret123"  # nosec B105
+        self.password_plain = "secret123"
         self.employee = Employee.objects.create(
-            emp_id=1,
             emp_name="Test User",
             email="user@example.com",
             password=hash_password(self.password_plain),
@@ -30,7 +33,9 @@ class AccountsViewTests(TestCase):
             role_id=2,
             joining_date=date.today()
         )
+        
 
+    # -------------------- Registration tests --------------------
     def test_register_page_loads(self):
         response = self.client.get(reverse("register"))
         self.assertEqual(response.status_code, 200)
@@ -46,12 +51,28 @@ class AccountsViewTests(TestCase):
         messages = [m.message for m in get_messages(response.wsgi_request)]
         self.assertIn("Passwords do not match", messages)
 
+    def test_register_fails_policy_min_length(self):
+        short_password = "A"
+        response = self.client.post(reverse("register"), {
+            "emp_name": "Short Password",
+            "email": "policyfail@example.com",
+            "password": short_password,
+            "confirm_password": short_password
+        })
+        self.assertEqual(response.status_code, 302)  # redirect instead of 200
+        messages = [m.message for m in get_messages(response.wsgi_request)]
+        self.assertTrue(any("Password validation failed" in msg for msg in messages))
+
+
+    
+    
+    # -------------------- Login tests --------------------
     def test_login_success(self):
         response = self.client.post(reverse("login"), {
             "email": self.employee.email,
             "password": self.password_plain
         })
-        self.assertEqual(response.status_code, 302)  # redirects to home
+        self.assertEqual(response.status_code, 302)
         self.assertEqual(self.client.session["employee_id"], self.employee.emp_id)
 
     def test_login_invalid_credentials(self):
@@ -62,14 +83,32 @@ class AccountsViewTests(TestCase):
         messages = [m.message for m in get_messages(response.wsgi_request)]
         self.assertIn("Invalid email or password", messages)
 
+    def test_login_message_displayed(self):
+        response = self.client.post(reverse("login"), {
+            "email": self.employee.email,
+            "password": self.password_plain
+        }, follow=True)
+        messages = [m.message for m in get_messages(response.wsgi_request)]
+        self.assertIn(f"Welcome, {self.employee.emp_name}!", messages)
+
+    # -------------------- Logout tests --------------------
     def test_logout_clears_session(self):
         session = self.client.session
-        session["employee_id"] = 1
+        session["employee_id"] = self.employee.emp_id
         session.save()
         response = self.client.get(reverse("logout"))
         self.assertEqual(response.status_code, 302)
         self.assertNotIn("employee_id", self.client.session)
 
+    def test_logout_message_displayed(self):
+        session = self.client.session
+        session["employee_id"] = self.employee.emp_id
+        session.save()
+        response = self.client.get(reverse("logout"), follow=True)
+        messages = [m.message for m in get_messages(response.wsgi_request)]
+        self.assertIn("You have been logged out.", messages)
+
+    # -------------------- Home page tests --------------------
     def test_home_redirects_if_not_logged_in(self):
         response = self.client.get(reverse("home"))
         self.assertEqual(response.status_code, 302)

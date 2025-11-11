@@ -89,11 +89,16 @@
       text-decoration: underline;
       color: #A2836E;
     }
+
+    .msg-error { color: #FF4C4C; font-size: 13px; margin: 5px 0; text-align: left; }
+    .msg-success { color: #3E2C2C; font-size: 13px; margin: 5px 0; text-align: left; }
+
   </style>
 </head>
 <body>
   <form method="POST">
     {% csrf_token %}
+
     <h2>Create Account</h2>
 
     <input type="text" name="emp_name" placeholder="Full Name" required>
@@ -119,6 +124,27 @@
 
     <button type="submit">Register</button>
     <a href="{% url 'login' %}">Already have an account? Login</a>
+
+    {% if messages %}
+    <div id="form-messages" style="margin-top:15px;">
+      {% for message in messages %}
+        <p class="msg-error">{{ message }}</p>
+      {% endfor %}
+    </div>
+
+    <script>
+      // Fade out messages after 5 seconds
+      setTimeout(function() {
+        const msgDiv = document.getElementById('form-messages');
+        if (msgDiv) {
+          msgDiv.style.transition = "opacity 1s";
+          msgDiv.style.opacity = "0";
+          setTimeout(() => msgDiv.remove(), 1000); // remove after fade
+        }
+      }, 5000);
+    </script>
+    {% endif %}
+
   </form>
 </body>
 </html>

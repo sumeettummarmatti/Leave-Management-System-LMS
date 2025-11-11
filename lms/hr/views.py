@@ -4,6 +4,8 @@ from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 from leave_management.models import LeaveType, LeaveRequest
 from accounts.models import Employee
+from accounts.models import PasswordPolicy
+from django import forms
 
 # --- Helper Functions ---
 
@@ -168,3 +170,54 @@ def hr_reject_leave(request, leave_id):
 
     messages.info(request, "Leave rejected")
     return redirect('hr_leave_requests')
+
+
+class PasswordPolicyForm(forms.ModelForm):
+    class Meta:
+        model = PasswordPolicy
+        fields = ['min_length', 'require_uppercase', 'require_digit', 'require_special']
+        widgets = {
+            'min_length': forms.NumberInput(attrs={'min': 1}),
+            'require_uppercase': forms.CheckboxInput(),
+            'require_digit': forms.CheckboxInput(),
+            'require_special': forms.CheckboxInput(),
+        }
+
+# --- View for updating password policy ---
+from accounts.password_policy_defaults import ACTIVE_PASSWORD_POLICY
+from .forms import PasswordPolicyForm  
+
+def update_password_policy(request):
+    if (resp := _require_login(request)):
+        return resp
+    current_employee = _get_current_employee(request)
+    if not _require_hr(current_employee):
+        messages.error(request, "Access denied")
+        return redirect('home')
+
+    list(messages.get_messages(request))
+    
+    # Pre-fill form from the active policy
+    if request.method == 'POST':
+        form = PasswordPolicyForm(request.POST)
+        if form.is_valid():
+            ACTIVE_PASSWORD_POLICY.min_length = form.cleaned_data['min_length']
+            ACTIVE_PASSWORD_POLICY.require_uppercase = form.cleaned_data['require_uppercase']
+            ACTIVE_PASSWORD_POLICY.require_digit = form.cleaned_data['require_digit']
+            ACTIVE_PASSWORD_POLICY.require_special = form.cleaned_data['require_special']
+            ACTIVE_PASSWORD_POLICY.require_lowercase = form.cleaned_data['require_lowercase']
+
+            messages.success(request, "Password policy updated successfully")
+            return redirect('update_password_policy')
+        else:
+            messages.error(request, "Failed to update policy")
+    else:
+        form = PasswordPolicyForm(initial={
+            'min_length': ACTIVE_PASSWORD_POLICY.min_length,
+            'require_uppercase': ACTIVE_PASSWORD_POLICY.require_uppercase,
+            'require_lowercase': ACTIVE_PASSWORD_POLICY.require_lowercase,
+            'require_digit': ACTIVE_PASSWORD_POLICY.require_digit,
+            'require_special': ACTIVE_PASSWORD_POLICY.require_special,
+        })
+
+    return render(request, 'update_password_policy.html', {'form': form})

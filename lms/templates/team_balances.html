@@ -1,32 +1,137 @@
-<a href="{% url 'home' %}"><< Back to Dashboard</a>
-<hr>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Leave Balances</title>
+    <style>
+        /* --- Copied from your calendar style --- */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #F5EFE6;
+            margin: 0;
+            padding: 20px; /* Added padding to body */
+            color: #3E2C2C;
+        }
+        .container {
+            background: #FFFFFF;
+            padding: 40px 50px;
+            border-radius: 16px;
+            box-shadow: 0 6px 20px rgba(107, 79, 79, 0.15);
+            width: 90%; /* Make container wider for the grid */
+            max-width: 1200px;
+            margin: 20px auto; /* Center the container */
+            text-align: center;
+        }
+        h2 {
+            color: #6B4F4F;
+            font-size: 26px;
+            margin-bottom: 20px;
+        }
+        h3 {
+            color: #A2836E;
+            font-size: 20px;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        .back-link {
+            display: block;
+            text-align: left;
+            margin-bottom: 20px;
+            color: #6B4F4F;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
 
-<h2>Team Leave Balances</h2>
+        /* --- New Grid Layout for Employees --- */
+        .employee-grid {
+            display: grid;
+            /* This will create 2 or 3 columns based on screen width */
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            text-align: left;
+        }
+        
+        .employee-card {
+            background: #fdfdfd;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
 
-{% for team_member in team_list %}
-    <h3>{{ team_member.name }}</h3>
-    <table border="1" style="width: 400px; border-collapse: collapse;">
-        <thead>
-            <tr style="background-color: #f0f0f0;">
-                <th style="padding: 8px;">Leave Type</th>
-                <th style="padding: 8px;">Total Allotment</th>
-                <th style="padding: 8px;">Days Taken</th>
-                <th style="padding: 8px;">Days Remaining</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for item in team_member.balances %}
-                <tr>
-                    <td style="padding: 8px;">{{ item.name }}</td>
-                    <td style="padding: 8px; text-align: center;">{{ item.max }}</td>
-                    <td style="padding: 8px; text-align: center;">{{ item.taken }}</td>
-                    <td style="padding: 8px; text-align: center;">
-                        <strong>{{ item.balance }}</strong>
-                    </td>
-                </tr>
-            {% empty %}
-                <tr><td colspan="4">No balance information available.</td></tr>
+        /* --- New Table Styling (adapted from calendar) --- */
+        .balance-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .balance-table th, .balance-table td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+        }
+        .balance-table th {
+            background-color: #f4f4f4;
+        }
+        .balance-table td:not(:first-child) {
+            text-align: center;
+        }
+        .balance-table strong {
+            font-size: 1.1em;
+            color: #3E2C2C;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <a href="{% url 'home' %}" class="back-link">&lt;&lt; Back to Dashboard</a>
+        <h2>Team Leave Balances</h2>
+
+        <!-- This new grid container will hold all the employee cards -->
+        <div class="employee-grid">
+            
+            {% for team_member in team_list %}
+                <!-- Each employee gets their own "card" in the grid -->
+                <div class="employee-card">
+                    <h3>{{ team_member.name }}</h3>
+                    
+                    <!-- We use the new CSS class instead of inline styles -->
+                    <table class="balance-table">
+                        <thead>
+                            <tr>
+                                <th>Leave Type</th>
+                                <th>Total Allotment</th>
+                                <th>Days Taken</th>
+                                <th>Days Remaining</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in team_member.balances %}
+                                <tr>
+                                    <td>{{ item.name }}</td>
+                                    <td>{{ item.max }}</td>
+                                    <td>{{ item.taken }}</td>
+                                    <td>
+                                        <strong>{{ item.balance }}</strong>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="4">No balance information available.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
             {% endfor %}
-        </tbody>
-    </table>
-    <br> {% endfor %}
+
+        </div> 
+    </div> 
+
+</body>
+</html>

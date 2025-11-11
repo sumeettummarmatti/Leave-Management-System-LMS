@@ -1,0 +1,155 @@
+<!-- templates/hr_metrics.html -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>HR Metrics Dashboard</title>
+<style>
+body {
+    font-family: 'Poppins', sans-serif;
+    background: #F5EFE6;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    color: #3E2C2C;
+}
+.container {
+    background: #FFFFFF;
+    padding: 40px 50px;
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(107, 79, 79, 0.15);
+    width: 800px;
+    text-align: center;
+}
+h2 { color: #6B4F4F; font-size: 26px; margin-bottom: 20px; }
+h3 { color: #A2836E; font-size: 20px; margin-top: 30px; border-bottom: 2px solid #f0f0f0; padding-bottom: 5px; }
+.back-link {
+    display: block;
+    text-align: left;
+    margin-bottom: 20px;
+    color: #6B4F4F;
+    text-decoration: none;
+}
+.back-link:hover { text-decoration: underline; }
+
+button {
+      background-color:#6B4F4F; color:#fff; border:none;
+      padding:6px 12px; border-radius:8px; cursor:pointer;
+      transition:0.3s; font-size:13px;
+    }
+    button:hover { background-color:#A2836E; transform:translateY(-2px); }
+    .inline { display:inline; }
+    .back-btn {
+      display:inline-block; margin-top:25px;
+      background-color:#C69B7B; color:#fff;
+      padding:10px 16px; border-radius:8px;
+      text-decoration:none; transition:0.3s;
+    }
+    .back-btn:hover { background-color:#A2836E; transform:translateY(-2px); }
+
+.metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    text-align: left;
+    margin-bottom: 30px;
+}
+.metric-card {
+    background: #F5EFE6;
+    padding: 20px;
+    border-radius: 12px;
+}
+.metric-card .value {
+    font-size: 2.5em;
+    font-weight: bold;
+    color: #6B4F4F;
+}
+.metric-card .label {
+    font-size: 1em;
+    color: #A2836E;
+}
+
+/* Metric Lists */
+.metric-lists {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    text-align: left;
+}
+.metric-list ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.metric-list li {
+    background: #f9f9f9;
+    padding: 10px;
+    border-radius: 5px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+}
+.metric-list li span:first-child {
+    font-weight: bold;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div style="text-align:left;">
+      <a href="{% url 'hr_dashboard' %}" class="back-btn">&lt;&lt; Back to Dashboard</a>
+    </div>
+    
+    <h2>HR Metrics Dashboard</h2>
+    
+    <!-- AT-A-GLANCE METRICS -->
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <div class="value">{{ metrics.on_leave_today }}</div>
+            <div class="label">Employees on Leave Today</div>
+        </div>
+        <div class="metric-card">
+            <div class="value">{{ metrics.pending_requests }}</div>
+            <div class="label">Pending Requests</div>
+        </div>
+        <div class="metric-card">
+            <div class="value">{{ metrics.total_days_this_month }}</div>
+            <div class="label">Total Leave Days (This Month)</div>
+        </div>
+        <div class="metric-card">
+            <div class="value">{{ metrics.total_days_ytd }}</div>
+            <div class="label">Total Leave Days (Year-to-Date)</div>
+        </div>
+    </div>
+
+    <!-- METRIC LISTS -->
+    <div class="metric-lists">
+        <div class="metric-list">
+            <h3>Leave Count by Type</h3>
+            <ul>
+                {% for item in leave_by_type %}
+                <li><span>{{ item.leave_type__leave_name }}</span> <span>{{ item.total }}</span></li>
+                {% empty %}
+                <li>No leave taken yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="metric-list">
+            <h3>Leave Count by Department</h3>
+            <ul>
+                {% for item in leave_by_dept %}
+                <li><span>{{ item.name }}</span> <span>{{ item.total }}</span></li>
+                {% empty %}
+                <li>No leave taken yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

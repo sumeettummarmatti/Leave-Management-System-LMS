@@ -156,7 +156,7 @@ class LockoutHelpersTests(TestCase):
 	def test_policy_defaults_and_mutation(self):
 		policy = AccountLockoutPolicy()
 		self.assertEqual(policy.max_failed_attempts, 5)
-		self.assertEqual(policy.lockout_duration_minutes, 30)
+		self.assertEqual(policy.lockout_duration_minutes, 2)
 		policy.max_failed_attempts = 7
 		policy.lockout_duration_minutes = 15
 		self.assertEqual(policy.max_failed_attempts, 7)

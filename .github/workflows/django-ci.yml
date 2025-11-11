@@ -172,3 +172,54 @@ jobs:
         with:
           name: deployment-package
           path: deployment-artifact.zip
+
+
+
+  # ----------------------
+  # Job 3: Non-Functional Tests
+  # ----------------------
+  non-functional-tests:
+    runs-on: ubuntu-latest
+    needs: [tests, security]
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt requests
+
+      - name: Create reports directory
+        run: mkdir -p reports/non_functional
+
+      - name: Start Django server in background
+        run: |
+          nohup python lms/manage.py runserver 0.0.0.0:8000 > server.log 2>&1 &
+          sleep 10
+
+      - name: Run Non-Functional Tests (Response Time + Availability)
+        env:
+          DURATION: 60            # run for 60 seconds in CI
+          CHECK_INTERVAL: 10      # ping every 10s
+          SUCCESS_THRESHOLD: 99.0
+        run: |
+          echo "Running TC-NF-01 (Response Time)..."
+          python lms/tests/test_performance_leave_submission.py || exit 1
+
+          echo "Running TC-NF-02 (System Availability)..."
+          python lms/tests/test_system_availability.py || exit 1
+
+      - name: Move logs to reports folder
+        run: |
+          mv availability_log.csv reports/non_functional/ || true
+          mv server.log reports/non_functional/ || true
+
+      - name: Upload Non-Functional Test Reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: non-functional-reports
+          path: reports/non_functional/

@@ -7,9 +7,6 @@ from datetime import date, timedelta
 from django.db.models import Q
 from .models import Role
 
-# --- Import from THIS app's models ---
-from .models import Role 
-
 def team_balances_view(request):
     if 'employee_id' not in request.session:
         return redirect('login')
@@ -19,14 +16,12 @@ def team_balances_view(request):
     except Employee.DoesNotExist:
         return redirect('logout_view')
 
-    # --- PERMISSION CHECK (Corrected) ---
+    # --- PERMISSION CHECK ---
     try:
-        # Get the role object by its ID
         user_role = Role.objects.get(role_id=current_employee.role_id)
     except Role.DoesNotExist:
-        return redirect('home') # Role not found, send to home
+        return redirect('home') 
 
-    # Check the role's name
     if user_role.role_name not in ['Manager', 'Admin']:
         return redirect('home')
 
@@ -35,10 +30,13 @@ def team_balances_view(request):
     
     team_balances_list = []
     for member in team_members:
-        # --- This is the COPIED balance logic ---
-        all_leave_types = LeaveType.objects.all()
+        
+        # --- THIS IS THE FIX ---
+        # Get only the leave types for *that specific member's role*
+        all_leave_types = LeaveType.objects.filter(role_id=member.role_id)
+        
         approved_requests = LeaveRequest.objects.filter(
-            employee=member,
+            employee=member, 
             status='Approved'
         )
         
@@ -57,7 +55,6 @@ def team_balances_view(request):
                 'taken': total_days_taken,
                 'balance': remaining_balance
             })
-        # --- End of COPIED logic ---
         
         team_balances_list.append({
             'name': member.emp_name,
@@ -78,13 +75,11 @@ def team_calendar_view(request):
     except Employee.DoesNotExist:
         return redirect('logout_view')
 
-    # --- PERMISSION CHECK ---
-    # We check the role from this app's models.py
     try:
-        # We use the role_id from the Employee model
+       
         user_role = Role.objects.get(role_id=current_employee.role_id)
     except Role.DoesNotExist:
-        return redirect('home') # Role not found, send to home
+        return redirect('home')
 
     if user_role.role_name not in ['Manager', 'Admin']:
         return redirect('home')

@@ -101,6 +101,8 @@
       <li><a href="{% url 'leave_history' %}">My Leave History</a></li>
       {% if is_manager %}
         <li><a href="{% url 'manager_requests' %}">Manager: Pending Leave Requests</a></li>
+        <li><a href="{% url 'team_balances' %}">Manager: View Team Balances</a></li>
+        <li><a href="{% url 'team_calendar' %}">Manager: View Team Calendar</a></li>
       {% endif %}
       {% if request.session.role_id == 4 %}
         <li><a href="{% url 'hr_dashboard' %}" class="hr-access-btn">HR ACCESS</a></li>

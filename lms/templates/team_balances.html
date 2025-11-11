@@ -5,12 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Team Leave Balances</title>
     <style>
-        /* --- Copied from your calendar style --- */
         body {
             font-family: 'Poppins', sans-serif;
             background: #F5EFE6;
             margin: 0;
-            padding: 20px; /* Added padding to body */
+            padding: 20px;
             color: #3E2C2C;
         }
         .container {
@@ -18,9 +17,9 @@
             padding: 40px 50px;
             border-radius: 16px;
             box-shadow: 0 6px 20px rgba(107, 79, 79, 0.15);
-            width: 90%; /* Make container wider for the grid */
+            width: 90%;
             max-width: 1200px;
-            margin: 20px auto; /* Center the container */
+            margin: 20px auto;
             text-align: center;
         }
         h2 {
@@ -46,10 +45,39 @@
             text-decoration: underline;
         }
 
-        /* --- New Grid Layout for Employees --- */
+        .filter-form {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .filter-form label {
+            font-weight: bold;
+            color: #5A4646;
+        }
+        .filter-form select, .filter-form button {
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+        }
+        .filter-form button {
+            background-color: #6B4F4F;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .filter-form button:hover {
+            background-color: #A2836E;
+        }
+
         .employee-grid {
             display: grid;
-            /* This will create 2 or 3 columns based on screen width */
             grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
             gap: 25px;
             text-align: left;
@@ -63,7 +91,6 @@
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
         }
 
-        /* --- New Table Styling (adapted from calendar) --- */
         .balance-table {
             width: 100%;
             border-collapse: collapse;
@@ -84,23 +111,52 @@
             font-size: 1.1em;
             color: #3E2C2C;
         }
+
+        button {
+      background-color:#6B4F4F; color:#fff; border:none;
+      padding:6px 12px; border-radius:8px; cursor:pointer;
+      transition:0.3s; font-size:13px;
+    }
+    button:hover { background-color:#A2836E; transform:translateY(-2px); }
+    .inline { display:inline; }
+    .back-btn {
+      display:inline-block; margin-top:25px;
+      background-color:#C69B7B; color:#fff;
+      padding:10px 16px; border-radius:8px;
+      text-decoration:none; transition:0.3s;
+    }
+    .back-btn:hover { background-color:#A2836E; transform:translateY(-2px); }
     </style>
 </head>
 <body>
 
     <div class="container">
-        <a href="{% url 'home' %}" class="back-link">&lt;&lt; Back to Dashboard</a>
+        <div style="text-align:left;">
+            <a href="{% url 'hr_dashboard' %}" class="back-btn">&lt;&lt; Back to Dashboard</a>
+        </div>
         <h2>Team Leave Balances</h2>
 
-        <!-- This new grid container will hold all the employee cards -->
+        <form method="GET" action="{% url 'team_balances' %}" class="filter-form">
+            <label for="role_filter">Filter by Role:</label>
+            <select name="role_id" id="role_filter">
+                <option value="all" {% if selected_role_id == 'all' %}selected{% endif %}>
+                    All Roles
+                </option>
+                {% for role in all_roles %}
+                    <option value="{{ role.role_id }}" {% if role.role_id|stringformat:"s" == selected_role_id %}selected{% endif %}>
+                        {{ role.role_name }}
+                    </option>
+                {% endfor %}
+            </select>
+            <button type="submit">Filter</button>
+        </form>
+
         <div class="employee-grid">
             
             {% for team_member in team_list %}
-                <!-- Each employee gets their own "card" in the grid -->
                 <div class="employee-card">
                     <h3>{{ team_member.name }}</h3>
                     
-                    <!-- We use the new CSS class instead of inline styles -->
                     <table class="balance-table">
                         <thead>
                             <tr>
@@ -128,10 +184,12 @@
                         </tbody>
                     </table>
                 </div>
+            {% empty %}
+                <p>No employees found matching this filter.</p>
             {% endfor %}
 
         </div> 
-    </div> 
+    </div>
 
 </body>
 </html>

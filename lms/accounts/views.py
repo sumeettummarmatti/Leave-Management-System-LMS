@@ -13,6 +13,8 @@ from django.utils.dateparse import parse_date
 from .password_policy import validate_password_against_policy  # add this import
 from .models import PasswordPolicy
 from .utils import mark_user_logged_in, mark_user_logged_out, is_user_logged_in_elsewhere
+from django.contrib.messages import get_messages
+
 
 
 # Optional: simple hashing
@@ -71,12 +73,21 @@ def register(request):
 
 
 def login_view(request):
+
+    storage = get_messages(request)
+    for _ in storage:
+        pass 
+
     if request.method == 'POST':
         email = request.POST['email']
         password = hash_password(request.POST['password'])
 
         try:
             emp = Employee.objects.get(email=email, password=password)
+
+            # Ensure session key exists
+            if not request.session.session_key:
+                request.session.create()
 
             # Check if already logged in elsewhere
             if is_user_logged_in_elsewhere(email, request.session.session_key):
@@ -87,9 +98,8 @@ def login_view(request):
             request.session['employee_id'] = emp.emp_id
             request.session['employee_name'] = emp.emp_name
             request.session['role_id'] = emp.role_id
-            request.session.save()  # Ensure session has a key
+            request.session.save()
 
-            # Mark as logged in
             mark_user_logged_in(email, request.session.session_key)
 
             messages.success(request, f'Welcome, {emp.emp_name}!')
@@ -100,6 +110,7 @@ def login_view(request):
             return redirect('login')
 
     return render(request, 'login.html')
+
 
 
 def logout_view(request):

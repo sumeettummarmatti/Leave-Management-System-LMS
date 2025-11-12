@@ -1,6 +1,6 @@
 <!-- templates/team_calendar.html -->
 
-<a href="{% url 'home' %}"><< Back to Dashboard</a>
+<a href="{% url 'home' %}" class="back-btn"><< Back to Dashboard</a>
 <hr>
 
 <style>
@@ -57,12 +57,28 @@
         align-items: center;
         margin-bottom: 20px;
     }
+    button {
+      background-color:#6B4F4F; color:#fff; border:none;
+      padding:6px 12px; border-radius:8px; cursor:pointer;
+      transition:0.3s; font-size:13px;
+    }
+    button:hover { background-color:#A2836E; transform:translateY(-2px); }
+    .inline { display:inline; }
+    .back-btn {
+      display:inline-block; margin-top:25px;
+      background-color:#C69B7B; color:#fff;
+      padding:10px 16px; border-radius:8px;
+      text-decoration:none; transition:0.3s;
+    }
+    .back-btn:hover { background-color:#A2836E; transform:translateY(-2px); }
 </style>
 
 <div class="calendar-nav">
-    <a href="{% url 'team_calendar' %}?year={{ prev_year }}&month={{ prev_month }}">&lt;&lt; Previous Month</a>
+    <div>
+    <a href="{% url 'team_calendar' %}?year={{ prev_year }}&month={{ prev_month }} " class="back-btn">&lt;&lt; Previous Month</a></div>
     <h2>{{ month_name }} {{ current_year }}</h2>
-    <a href="{% url 'team_calendar' %}?year={{ next_year }}&month={{ next_month }}">Next Month &gt;&gt;</a>
+    <div>
+    <a href="{% url 'team_calendar' %}?year={{ next_year }}&month={{ next_month }}" class="back-btn">Next Month &gt;&gt;</a></div>
 </div>
 
 <table class="calendar-grid">

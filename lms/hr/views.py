@@ -12,7 +12,7 @@ from django.views.decorators.http import require_http_methods
 
 from accounts.models import Employee
 from accounts.models import PasswordPolicy
-from leave_management.models import LeaveType, LeaveRequest
+from leave_management.models import LeaveType, LeaveRequest, STATUS_CHOICES
 from manager_dashboard.models import Department
 
 
@@ -290,7 +290,7 @@ def hr_leave_reports(request):
         {'id': str(lt.leave_type_id), 'name': lt.leave_name} for lt in LeaveType.objects.order_by('leave_name')
     ]
 
-    statuses = [('all', 'All Statuses')] + list(LeaveRequest.STATUS_CHOICES)
+    statuses = [('all', 'All Statuses')] + list(STATUS_CHOICES)
     export_params = request.GET.copy()
     export_params['export'] = 'csv'
 

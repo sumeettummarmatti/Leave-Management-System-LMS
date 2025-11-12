@@ -66,3 +66,25 @@
 2025-11-12 11:36:42,432 - INFO - Cancellation requested by sum@sum.com for leave 19
 2025-11-12 11:37:05,805 - INFO - Cancellation approved by managerf@gmail.com for leave 19
 2025-11-12 11:37:07,025 - INFO - Cancellation approved by managerf@gmail.com for leave 20
+2025-11-12 15:23:47,557 - INFO - alice@example.com opened Apply Leave page
+2025-11-12 15:23:48,798 - INFO - alice@example.com opened Apply Leave page
+2025-11-12 15:23:48,799 - INFO - Leave apply attempt by alice@example.com | Type ID: 15 | Dates: 2025-01-10 to 2025-01-05
+2025-11-12 15:23:49,689 - INFO - alice@example.com opened Apply Leave page
+2025-11-12 15:23:49,690 - INFO - Leave apply attempt by alice@example.com | Type ID: 16 | Dates:  to 
+2025-11-12 15:23:51,625 - INFO - alice@example.com opened Apply Leave page
+2025-11-12 15:23:51,626 - INFO - Leave apply attempt by alice@example.com | Type ID: 18 | Dates: 2025-02-01 to 2025-02-03
+2025-11-12 15:23:51,717 - INFO - Leave request submitted by alice@example.com
+2025-11-12 15:23:54,143 - INFO - Cancellation approved by mike.manager@example.com for leave 16
+2025-11-12 15:23:56,315 - INFO - Cancellation rejected by mike.manager@example.com for leave 17
+2025-11-12 15:23:59,458 - INFO - Cancellation requested by bob@example.com for leave 19
+2025-11-12 15:26:30,224 - INFO - alice@example.com opened Apply Leave page
+2025-11-12 15:26:31,926 - INFO - alice@example.com opened Apply Leave page
+2025-11-12 15:26:31,928 - INFO - Leave apply attempt by alice@example.com | Type ID: 38 | Dates: 2025-01-10 to 2025-01-05
+2025-11-12 15:26:33,081 - INFO - alice@example.com opened Apply Leave page
+2025-11-12 15:26:33,082 - INFO - Leave apply attempt by alice@example.com | Type ID: 39 | Dates:  to 
+2025-11-12 15:26:34,594 - INFO - alice@example.com opened Apply Leave page
+2025-11-12 15:26:34,595 - INFO - Leave apply attempt by alice@example.com | Type ID: 41 | Dates: 2025-02-01 to 2025-02-03
+2025-11-12 15:26:34,705 - INFO - Leave request submitted by alice@example.com
+2025-11-12 15:26:36,325 - INFO - Cancellation approved by mike.manager@example.com for leave 38
+2025-11-12 15:26:37,646 - INFO - Cancellation rejected by mike.manager@example.com for leave 39
+2025-11-12 15:26:39,965 - INFO - Cancellation requested by bob@example.com for leave 41

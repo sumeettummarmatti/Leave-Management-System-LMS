@@ -6,6 +6,8 @@ STATUS_CHOICES = (
     ('Pending', 'Pending'),
     ('Approved', 'Approved'),
     ('Rejected', 'Rejected'),
+    ('CancelRequested', 'CancelRequested'),
+    ('Cancelled', 'Cancelled'),
 )
 
 class LeaveType(models.Model):
@@ -39,6 +41,7 @@ class LeaveRequest(models.Model):
     manager_comment = models.TextField(null=True, blank=True)
     decided_at = models.DateTimeField(null=True, blank=True)
     applied_on = models.DateTimeField(auto_now_add=True)
+    cancellation_reason = models.TextField(null=True, blank=True)
 
     @property
     def total_days(self):

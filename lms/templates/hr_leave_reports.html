@@ -43,15 +43,20 @@
     }
     .filters form {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(5, 1fr);
       gap: 16px;
       align-items: end;
+    }
+    .filters form > div:not(.filter-actions) {
+      display: flex;
+      flex-direction: column;
     }
     label {
       display: block;
       font-weight: 600;
       margin-bottom: 6px;
       color: #6B4F4F;
+      min-height: 22px;
     }
     input[type="date"], select {
       width: 100%;
@@ -60,14 +65,21 @@
       border: 1px solid #C69B7B;
       background-color: #FFF9F4;
       color: #3E2C2C;
+      box-sizing: border-box;
     }
     .filter-actions {
       display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
       gap: 10px;
       align-items: center;
+      grid-column: 1 / -1;
+      justify-content: flex-end;
+      margin-top: 8px;
     }
     .filter-actions button,
     .filter-actions a {
+      display: inline-block;
       padding: 10px 16px;
       border-radius: 8px;
       border: none;
@@ -76,6 +88,8 @@
       text-decoration: none;
       text-align: center;
       box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .filter-actions button {
       background-color: #6B4F4F;

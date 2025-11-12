@@ -312,3 +312,6 @@
 2025-11-12 15:58:56,693 - INFO - Login attempt for email: managerf@gmail.com
 2025-11-12 15:58:57,054 - INFO - User managerf@gmail.com found in database
 2025-11-12 15:58:57,335 - INFO - User managerf@gmail.com logged in successfully
+2025-11-12 16:28:29,048 - INFO - Login attempt for email: hr1@gmail.com
+2025-11-12 16:28:29,425 - INFO - User hr1@gmail.com found in database
+2025-11-12 16:28:29,648 - INFO - User hr1@gmail.com logged in successfully

@@ -286,9 +286,14 @@ def hr_leave_reports(request):
     for dept in Department.objects.order_by('dept_name'):
         departments.append({'id': str(dept.dept_id), 'name': dept.dept_name})
 
-    leave_types = [{'id': 'all', 'name': 'All Leave Types'}] + [
-        {'id': str(lt.leave_type_id), 'name': lt.leave_name} for lt in LeaveType.objects.order_by('leave_name')
-    ]
+    # Get unique leave types by name (in case of duplicates)
+    seen_names = set()
+    unique_leave_types = []
+    for lt in LeaveType.objects.order_by('leave_name'):
+        if lt.leave_name not in seen_names:
+            unique_leave_types.append({'id': str(lt.leave_type_id), 'name': lt.leave_name})
+            seen_names.add(lt.leave_name)
+    leave_types = [{'id': 'all', 'name': 'All Leave Types'}] + unique_leave_types
 
     statuses = [('all', 'All Statuses')] + list(STATUS_CHOICES)
     export_params = request.GET.copy()

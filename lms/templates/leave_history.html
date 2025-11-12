@@ -64,6 +64,7 @@
             <th>Total Days</th>
             <th>Status</th>
             <th>Applied On</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -78,11 +79,39 @@
                   <span style="color: #3A7A3A;">{{ req.status }}</span>
                 {% elif req.status == 'Rejected' %}
                   <span style="color: #B33A3A;">{{ req.status }}</span>
+                {% elif req.status == 'CancelRequested' %}
+                  <span style="color: #A55E45;">Cancellation Requested</span>
+                {% elif req.status == 'Cancelled' %}
+                  <span style="color: #666;">{{ req.status }}</span>
                 {% else %}
                   <span style="color: #C1785A;">{{ req.status }}</span>
                 {% endif %}
               </td>
               <td>{{ req.applied_on|date:"Y-m-d" }}</td>
+              <td>
+                {% if req.status == 'Approved' and req.start_date > today %}
+                  <form method="post" action="{% url 'request_cancellation' req.leave_id %}">
+                    {% csrf_token %}
+                    <input type="text"
+                           name="employee_comment"
+                           placeholder="Optional comment"
+                           style="width:95%;padding:6px;border-radius:6px;border:1px solid #C1785A;margin-bottom:8px;color:#3E2C2C;background-color:#FFF9F7;">
+                    <button type="submit" style="background-color:#C1785A; color:white; border:none; padding:6px 12px; border-radius:5px; font-weight:600; cursor:pointer;">Request Cancellation</button>
+                  </form>
+                {% elif req.status == 'CancelRequested' %}
+                  <span style="color:#A55E45;">Awaiting manager review</span>
+                  {% if req.cancellation_reason %}
+                    <br><small style="color:#305669;">Comment: {{ req.cancellation_reason }}</small>
+                  {% endif %}
+                {% elif req.status == 'Cancelled' %}
+                  <span style="color:#666;">Cancellation approved</span>
+                  {% if req.cancellation_reason %}
+                    <br><small style="color:#305669;">Comment: {{ req.cancellation_reason }}</small>
+                  {% endif %}
+                {% else %}
+                  -
+                {% endif %}
+              </td>
             </tr>
           {% endfor %}
         </tbody>

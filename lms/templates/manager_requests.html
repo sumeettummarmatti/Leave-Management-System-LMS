@@ -120,4 +120,47 @@
   {% else %}
     <p style="color: #305669; margin-top: 20px;">No pending requests.</p>
   {% endif %}
+
+  <h3 style="color: #C1785A; margin-top: 30px;">Pending Cancellation Requests</h3>
+  {% if cancel_pending %}
+    <div style="display: flex; justify-content: center; margin-top: 20px;">
+      <table class="manager-table" border="1" style="width:90%;">
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Type</th>
+            <th>Dates</th>
+            <th>Original Reason</th>
+            <th>Cancellation Comment</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in cancel_pending %}
+            <tr class="{% cycle 'row-even' 'row-odd' %}">
+              <td>{{ r.employee.emp_name }}</td>
+              <td>{{ r.leave_type.leave_name }}</td>
+              <td>{{ r.start_date }} → {{ r.end_date }}</td>
+              <td>{{ r.reason }}</td>
+              <td>{{ r.cancellation_reason|default:"-" }}</td>
+              <td>
+                <form method="post" action="{% url 'approve_cancellation' r.leave_id %}" style="display:inline;">
+                  {% csrf_token %}
+                  <input name="manager_comment" placeholder="Comment">
+                  <button type="submit">Approve Cancellation</button>
+                </form>
+                <form method="post" action="{% url 'reject_cancellation' r.leave_id %}" style="display:inline;">
+                  {% csrf_token %}
+                  <input name="manager_comment" placeholder="Comment">
+                  <button type="submit">Reject Cancellation</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="color: #305669; margin-top: 20px;">No pending cancellation requests.</p>
+  {% endif %}
 </div>

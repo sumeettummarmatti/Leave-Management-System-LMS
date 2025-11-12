@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>HR Leave Reports</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #F5EFE6;
+      color: #3E2C2C;
+      padding: 30px;
+    }
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    h2 {
+      color: #6B4F4F;
+      margin: 0;
+    }
+    .back-link, .export-link {
+      text-decoration: none;
+      background-color: #6B4F4F;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .export-link {
+      background-color: #A2836E;
+      margin-left: 12px;
+    }
+    .filters {
+      background-color: #FFFFFF;
+      border: 1px solid #E0D5C6;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 6px 16px rgba(107,79,79,0.12);
+      margin-bottom: 24px;
+    }
+    .filters form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      align-items: end;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #6B4F4F;
+    }
+    input[type="date"], select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #C69B7B;
+      background-color: #FFF9F4;
+      color: #3E2C2C;
+    }
+    .filter-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .filter-actions button,
+    .filter-actions a {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .filter-actions button {
+      background-color: #6B4F4F;
+      color: #fff;
+    }
+    .filter-actions a {
+      background-color: #D8C6B5;
+      color: #3E2C2C;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background-color: #FFFFFF;
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid #E0D5C6;
+      box-shadow: 0 6px 16px rgba(107,79,79,0.12);
+      text-align: center;
+    }
+    .stat-card h3 {
+      margin: 0;
+      font-size: 18px;
+      color: #6B4F4F;
+    }
+    .stat-card p {
+      font-size: 26px;
+      font-weight: 700;
+      margin: 10px 0 0;
+      color: #3E2C2C;
+    }
+    .breakdown-section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .breakdown-card {
+      background-color: #FFFFFF;
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid #E0D5C6;
+      box-shadow: 0 6px 16px rgba(107,79,79,0.12);
+    }
+    .breakdown-card h4 {
+      margin-top: 0;
+      color: #6B4F4F;
+    }
+    .breakdown-card ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .breakdown-card li {
+      padding: 6px 0;
+      border-bottom: 1px solid #F0E4D6;
+      display: flex;
+      justify-content: space-between;
+    }
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #FFFFFF;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(107,79,79,0.12);
+    }
+    .report-table th,
+    .report-table td {
+      border: 1px solid #E0D5C6;
+      padding: 10px;
+      text-align: left;
+      font-size: 14px;
+    }
+    .report-table th {
+      background-color: #6B4F4F;
+      color: #fff;
+    }
+    .report-table tbody tr:nth-child(odd) {
+      background-color: #FDF8F3;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      background-color: #FFFFFF;
+      border-radius: 12px;
+      border: 1px solid #E0D5C6;
+      box-shadow: 0 6px 16px rgba(107,79,79,0.12);
+    }
+  </style>
+</head>
+<body>
+  <div class="page-header">
+    <h2>Company Leave Reports</h2>
+    <div>
+      <a class="back-link" href="{% url 'hr_dashboard' %}">&lt;&lt; Back to HR Portal</a>
+      <a class="export-link" href="?{{ export_query }}">Download CSV</a>
+    </div>
+  </div>
+
+  <div class="filters">
+    <form method="get">
+      <div>
+        <label for="start_date">Start Date</label>
+        <input type="date" id="start_date" name="start_date" value="{{ filters.start_date }}">
+      </div>
+      <div>
+        <label for="end_date">End Date</label>
+        <input type="date" id="end_date" name="end_date" value="{{ filters.end_date }}">
+      </div>
+      <div>
+        <label for="status">Status</label>
+        <select id="status" name="status">
+          {% for value, label in statuses %}
+            <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="department">Department</label>
+        <select id="department" name="department">
+          {% for dept in departments %}
+            <option value="{{ dept.id }}" {% if filters.department == dept.id %}selected{% endif %}>{{ dept.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="leave_type">Leave Type</label>
+        <select id="leave_type" name="leave_type">
+          {% for lt in leave_types %}
+            <option value="{{ lt.id }}" {% if filters.leave_type == lt.id %}selected{% endif %}>{{ lt.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-actions">
+        <button type="submit">Apply Filters</button>
+        <a href="{% url 'hr_leave_reports' %}">Reset</a>
+        <button type="submit" name="export" value="csv">Export CSV</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <h3>Total Requests</h3>
+      <p>{{ total_requests }}</p>
+    </div>
+    <div class="stat-card">
+      <h3>Unique Employees</h3>
+      <p>{{ total_employees }}</p>
+    </div>
+    <div class="stat-card">
+      <h3>Total Leave Days</h3>
+      <p>{{ total_days }}</p>
+    </div>
+  </div>
+
+  <div class="breakdown-section">
+    <div class="breakdown-card">
+      <h4>By Status</h4>
+      {% if status_breakdown %}
+        <ul>
+          {% for row in status_breakdown %}
+            <li><span>{{ row.status }}</span><span>{{ row.count }}</span></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>No data for current filters.</p>
+      {% endif %}
+    </div>
+    <div class="breakdown-card">
+      <h4>By Leave Type</h4>
+      {% if leave_type_breakdown %}
+        <ul>
+          {% for row in leave_type_breakdown %}
+            <li><span>{{ row.leave_type__leave_name|default:"Unknown" }}</span><span>{{ row.count }}</span></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>No data for current filters.</p>
+      {% endif %}
+    </div>
+    <div class="breakdown-card">
+      <h4>By Department</h4>
+      {% if department_breakdown %}
+        <ul>
+          {% for row in department_breakdown %}
+            <li><span>{{ row.name }}</span><span>{{ row.count }}</span></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>No data for current filters.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if records %}
+    <table class="report-table">
+      <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Department</th>
+          <th>Leave Type</th>
+          <th>Start Date</th>
+          <th>End Date</th>
+          <th>Status</th>
+          <th>Total Days</th>
+          <th>Reason</th>
+          <th>Manager</th>
+          <th>Manager Comment</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for record in records %}
+          <tr>
+            <td>{{ record.employee.emp_name }}</td>
+            <td>
+              {% if record.department_name %}
+                {{ record.department_name }}
+              {% else %}
+                -
+              {% endif %}
+            </td>
+            <td>
+              {% if record.leave_type %}
+                {{ record.leave_type.leave_name }}
+              {% else %}
+                Unknown
+              {% endif %}
+            </td>
+            <td>{{ record.start_date }}</td>
+            <td>{{ record.end_date }}</td>
+            <td>{{ record.status }}</td>
+            <td>{{ record.total_days }}</td>
+            <td>{{ record.reason|default:"-" }}</td>
+            <td>
+              {% if record.manager %}
+                {{ record.manager.emp_name }}
+              {% else %}
+                -
+              {% endif %}
+            </td>
+            <td>{{ record.manager_comment|default:"-" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="empty-state">
+      <h3>No leave records match the current filters.</h3>
+      <p>Try adjusting the filters above or resetting the view.</p>
+    </div>
+  {% endif %}
+</body>
+</html>
+

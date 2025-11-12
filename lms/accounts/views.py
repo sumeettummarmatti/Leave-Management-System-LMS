@@ -12,7 +12,7 @@ from django.views.decorators.http import require_http_methods
 from django.utils.dateparse import parse_date
 from .password_policy import validate_password_against_policy  # add this import
 from .models import PasswordPolicy
-from .utils import mark_user_logged_in, mark_user_logged_out, is_user_logged_in_elsewhere
+from .utils import mark_user_logged_in, mark_user_logged_out, is_user_logged_in_elsewhere, clear_expired_session_cache
 from django.contrib.messages import get_messages
 import logging
 import os
@@ -107,6 +107,9 @@ def login_view(request):
             # Ensure session key exists
             if not request.session.session_key:
                 request.session.create()
+
+            # Clear expired session cache (for session timeout feature)
+            clear_expired_session_cache(email)
 
             # Check if already logged in elsewhere
             if is_user_logged_in_elsewhere(email, request.session.session_key):

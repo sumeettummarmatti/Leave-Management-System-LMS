@@ -315,3 +315,40 @@
 2025-11-12 16:28:29,048 - INFO - Login attempt for email: hr1@gmail.com
 2025-11-12 16:28:29,425 - INFO - User hr1@gmail.com found in database
 2025-11-12 16:28:29,648 - INFO - User hr1@gmail.com logged in successfully
+2025-11-12 17:14:26,675 - INFO - Logout attempt for hr1@gmail.com
+2025-11-12 17:14:26,764 - INFO - User hr1@gmail.com logged out successfully
+2025-11-12 17:14:37,348 - INFO - Login attempt for email: managerf@gmail.com
+2025-11-12 17:14:37,446 - INFO - User managerf@gmail.com found in database
+2025-11-12 17:14:37,838 - INFO - User managerf@gmail.com logged in successfully
+2025-11-12 17:16:02,672 - INFO - Logout attempt for managerf@gmail.com
+2025-11-12 17:16:02,760 - INFO - User managerf@gmail.com logged out successfully
+2025-11-12 17:16:09,059 - INFO - Login attempt for email: siya@gmail.com
+2025-11-12 17:16:09,097 - INFO - User siya@gmail.com found in database
+2025-11-12 17:16:09,433 - INFO - User siya@gmail.com logged in successfully
+2025-11-12 17:16:47,949 - INFO - Logout attempt for siya@gmail.com
+2025-11-12 17:16:48,126 - INFO - User siya@gmail.com logged out successfully
+2025-11-12 17:16:53,135 - INFO - Login attempt for email: sum@sum.com
+2025-11-12 17:16:53,237 - INFO - User sum@sum.com found in database
+2025-11-12 17:16:53,755 - INFO - User sum@sum.com logged in successfully
+2025-11-12 17:17:40,205 - INFO - Logout attempt for sum@sum.com
+2025-11-12 17:17:40,324 - INFO - User sum@sum.com logged out successfully
+2025-11-12 17:17:48,729 - INFO - Login attempt for email: managerf@gmail.com
+2025-11-12 17:17:48,806 - INFO - User managerf@gmail.com found in database
+2025-11-12 17:17:49,251 - INFO - User managerf@gmail.com logged in successfully
+2025-11-12 17:18:22,961 - INFO - Logout attempt for managerf@gmail.com
+2025-11-12 17:18:23,076 - INFO - User managerf@gmail.com logged out successfully
+2025-11-12 17:18:27,102 - INFO - Login attempt for email: siya@gmail.com
+2025-11-12 17:18:27,149 - INFO - User siya@gmail.com found in database
+2025-11-12 17:18:27,475 - INFO - User siya@gmail.com logged in successfully
+2025-11-12 17:18:38,591 - INFO - Logout attempt for siya@gmail.com
+2025-11-12 17:18:38,697 - INFO - User siya@gmail.com logged out successfully
+2025-11-12 17:18:47,365 - INFO - Login attempt for email: sum@sum.com
+2025-11-12 17:18:47,414 - INFO - User sum@sum.com found in database
+2025-11-12 17:18:47,793 - INFO - User sum@sum.com logged in successfully
+2025-11-12 17:19:04,310 - INFO - Logout attempt for sum@sum.com
+2025-11-12 17:19:04,405 - INFO - User sum@sum.com logged out successfully
+2025-11-12 17:19:21,179 - INFO - Login attempt for email: manager1@gmail.com
+2025-11-12 17:19:21,254 - ERROR - Failed login attempt for manager1@gmail.com
+2025-11-12 17:19:25,193 - INFO - Login attempt for email: managerf@gmail.com
+2025-11-12 17:19:25,254 - INFO - User managerf@gmail.com found in database
+2025-11-12 17:19:25,597 - INFO - User managerf@gmail.com logged in successfully

@@ -88,3 +88,20 @@
 2025-11-12 15:26:36,325 - INFO - Cancellation approved by mike.manager@example.com for leave 38
 2025-11-12 15:26:37,646 - INFO - Cancellation rejected by mike.manager@example.com for leave 39
 2025-11-12 15:26:39,965 - INFO - Cancellation requested by bob@example.com for leave 41
+2025-11-12 15:39:30,004 - INFO - siya@gmail.com opened Apply Leave page
+2025-11-12 15:39:46,358 - INFO - siya@gmail.com opened Apply Leave page
+2025-11-12 15:39:46,359 - INFO - Leave apply attempt by siya@gmail.com | Type ID: 2 | Dates: 2025-11-11 to 2025-11-14
+2025-11-12 15:39:46,549 - INFO - Leave request submitted by siya@gmail.com
+2025-11-12 15:52:57,144 - INFO - siya@gmail.com opened Apply Leave page
+2025-11-12 15:53:15,677 - INFO - siya@gmail.com opened Apply Leave page
+2025-11-12 15:53:15,678 - INFO - Leave apply attempt by siya@gmail.com | Type ID: 2 | Dates: 2025-11-13 to 2025-11-19
+2025-11-12 15:53:15,785 - INFO - Leave request submitted by siya@gmail.com
+2025-11-12 15:53:35,845 - INFO - sum@sum.com opened Apply Leave page
+2025-11-12 15:53:52,396 - INFO - sum@sum.com opened Apply Leave page
+2025-11-12 15:53:52,396 - INFO - Leave apply attempt by sum@sum.com | Type ID: 5 | Dates: 2025-11-17 to 2025-11-19
+2025-11-12 15:53:53,516 - INFO - Leave request submitted by sum@sum.com
+2025-11-12 15:54:28,218 - INFO - Leave 23 approved by managerf@gmail.com for siya@gmail.com
+2025-11-12 15:54:36,709 - INFO - Leave 24 approved by managerf@gmail.com for sum@sum.com
+2025-11-12 15:54:54,103 - INFO - Cancellation requested by siya@gmail.com for leave 23
+2025-11-12 15:55:06,200 - INFO - sum@sum.com opened Apply Leave page
+2025-11-12 15:55:13,119 - INFO - Cancellation requested by sum@sum.com for leave 24

@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -90,3 +92,112 @@ class ApplyForLeaveViewTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIn(reverse('login'), response.url)
         self.assertEqual(LeaveRequest.objects.count(), 0)
+
+
+class CancellationFlowTests(TestCase):
+    def setUp(self):
+        self.employee = Employee.objects.create(
+            emp_name='Bob',
+            email='bob@example.com',
+            password='secret',  # nosec B106
+            dept_id=1,
+            role_id=1,
+            joining_date=timezone.now().date(),
+        )
+        self.manager = Employee.objects.create(
+            emp_name='Manager Mike',
+            email='mike.manager@example.com',
+            password='secret',  # nosec B106
+            dept_id=1,
+            role_id=2,
+            joining_date=timezone.now().date(),
+        )
+        self.leave_type = LeaveType.objects.create(leave_name='Sick', max_days=10)
+
+    def _login_as(self, user: Employee):
+        session = self.client.session
+        session['employee_id'] = user.emp_id
+        session.save()
+
+    def test_request_cancellation_for_future_approved_leave(self):
+        future_start = timezone.now().date() + timedelta(days=7)
+        lr = LeaveRequest.objects.create(
+            employee=self.employee,
+            leave_type=self.leave_type,
+            start_date=future_start,
+            end_date=future_start,
+            reason='Need to cancel',
+            status='Approved'
+        )
+        self._login_as(self.employee)
+        url = reverse('request_cancellation', args=[lr.leave_id])
+        comment = 'Project schedule shifted'
+        resp = self.client.post(url, data={'employee_comment': comment})
+        self.assertEqual(resp.status_code, 302)
+        lr.refresh_from_db()
+        self.assertEqual(lr.status, 'CancelRequested')
+        self.assertEqual(lr.cancellation_reason, comment)
+        self.assertIsNone(lr.manager)
+        self.assertIsNone(lr.manager_comment)
+        self.assertIsNone(lr.decided_at)
+
+    def test_request_cancellation_denied_for_past_or_current_leaves(self):
+        today = timezone.now().date()
+        lr_today = LeaveRequest.objects.create(
+            employee=self.employee,
+            leave_type=self.leave_type,
+            start_date=today,
+            end_date=today,
+            reason='same day',
+            status='Approved'
+        )
+        self._login_as(self.employee)
+        url_today = reverse('request_cancellation', args=[lr_today.leave_id])
+        resp_today = self.client.post(url_today, data={'employee_comment': 'Too late'})
+        self.assertEqual(resp_today.status_code, 302)
+        lr_today.refresh_from_db()
+        self.assertEqual(lr_today.status, 'Approved')  # unchanged
+        self.assertIsNone(lr_today.cancellation_reason)
+
+    def test_manager_approves_cancellation(self):
+        future = timezone.now().date() + timedelta(days=7)
+        lr = LeaveRequest.objects.create(
+            employee=self.employee,
+            leave_type=self.leave_type,
+            start_date=future,
+            end_date=future,
+            reason='Need to cancel',
+            status='CancelRequested',
+            cancellation_reason='Family emergency'
+        )
+        self._login_as(self.manager)
+        url = reverse('approve_cancellation', args=[lr.leave_id])
+        resp = self.client.post(url, data={'manager_comment': 'ok'})
+        self.assertEqual(resp.status_code, 302)
+        lr.refresh_from_db()
+        self.assertEqual(lr.status, 'Cancelled')
+        self.assertEqual(lr.manager, self.manager)
+        self.assertIsNotNone(lr.decided_at)
+        self.assertEqual(lr.cancellation_reason, 'Family emergency')
+
+    def test_manager_rejects_cancellation(self):
+        future = timezone.now().date() + timedelta(days=7)
+        lr = LeaveRequest.objects.create(
+            employee=self.employee,
+            leave_type=self.leave_type,
+            start_date=future,
+            end_date=future,
+            reason='Need to cancel',
+            status='CancelRequested',
+            cancellation_reason='Family emergency'
+        )
+        self._login_as(self.manager)
+        url = reverse('reject_cancellation', args=[lr.leave_id])
+        resp = self.client.post(url, data={'manager_comment': 'no'})
+        self.assertEqual(resp.status_code, 302)
+        lr.refresh_from_db()
+        self.assertEqual(lr.status, 'Approved')
+        self.assertEqual(lr.manager, self.manager)
+        self.assertIsNotNone(lr.decided_at)
+        self.assertEqual(lr.cancellation_reason, 'Family emergency')
+

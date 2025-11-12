@@ -10,6 +10,7 @@ from .models import LeaveType, LeaveRequest
 import logging
 import os
 from datetime import datetime
+from datetime import date
 
 
 # Configure Logging
@@ -72,7 +73,8 @@ def leave_history_view(request):
     leave_history = LeaveRequest.objects.filter(employee=current_employee).order_by('-applied_on')
 
     context = {
-        'leave_history': leave_history
+        'leave_history': leave_history,
+        'today': timezone.now().date()
     }
     return render(request, 'leave_history.html', context)
 
@@ -136,15 +138,6 @@ def apply_for_leave(request):
     leave_types = LeaveType.objects.filter(role_id=current_employee.role_id)
     return render(request, 'apply_leave.html', {'leave_types': leave_types})
 
-def manager_pending_requests(request):
-    if (resp := _require_login(request)): return resp
-    current_employee = _get_current_employee(request)
-    if not _require_manager(current_employee):
-        return redirect('home')
-    # simplest: show all pending; refine by dept if needed
-    pending = LeaveRequest.objects.filter(status='Pending').order_by('applied_on')
-    return render(request, 'manager_requests.html', {'pending': pending})
-
 @require_http_methods(["POST"])
 def approve_leave(request, leave_id):
     if (resp := _require_login(request)): return resp
@@ -195,4 +188,108 @@ def reject_leave(request, leave_id):
         fail_silently=True
     )
     messages.info(request, 'Leave rejected.')
+    return redirect('manager_requests')
+
+@require_http_methods(["POST"])
+def request_cancellation(request, leave_id):
+    if (resp := _require_login(request)): return resp
+    current_employee = _get_current_employee(request)
+    # Only allow cancellation requests for the employee's own Approved future-dated leaves
+    try:
+        lr = LeaveRequest.objects.get(
+            pk=leave_id,
+            employee=current_employee,
+            status='Approved'
+        )
+    except LeaveRequest.DoesNotExist:
+        messages.error(request, 'Leave not eligible for cancellation.')
+        return redirect('leave_history')
+
+    today = date.today()
+    if lr.start_date <= today:
+        messages.error(request, 'Only future leaves can be requested for cancellation.')
+        return redirect('leave_history')
+
+    employee_comment = request.POST.get('employee_comment', '').strip()
+    lr.status = 'CancelRequested'
+    lr.cancellation_reason = employee_comment or None
+    # Reset decision related fields so managers can review afresh
+    lr.manager = None
+    lr.manager_comment = None
+    lr.decided_at = None
+    lr.save()
+    logger.info(f"Cancellation requested by {current_employee.email} for leave {leave_id}")
+    messages.success(request, 'Cancellation request submitted for manager approval.')
+    return redirect('leave_history')
+
+def manager_pending_requests(request):
+    if (resp := _require_login(request)): return resp
+    current_employee = _get_current_employee(request)
+    if not _require_manager(current_employee):
+        return redirect('home')
+    pending = LeaveRequest.objects.filter(status='Pending').order_by('applied_on')
+    cancel_pending = LeaveRequest.objects.filter(status='CancelRequested').order_by('applied_on')
+    return render(request, 'manager_requests.html', {'pending': pending, 'cancel_pending': cancel_pending})
+
+@require_http_methods(["POST"])
+def approve_cancellation(request, leave_id):
+    if (resp := _require_login(request)): return resp
+    current_employee = _get_current_employee(request)
+    if not _require_manager(current_employee):
+        return redirect('home')
+    comment = request.POST.get('manager_comment', '')
+    lr = LeaveRequest.objects.get(pk=leave_id, status='CancelRequested')
+    lr.status = 'Cancelled'
+    lr.manager = current_employee
+    lr.manager_comment = comment
+    lr.decided_at = timezone.now()
+    lr.save()
+    logger.info(f"Cancellation approved by {current_employee.email} for leave {leave_id}")
+    message_lines = [
+        f'Hi {lr.employee.emp_name}, your cancellation request was Approved.',
+    ]
+    if comment:
+        message_lines.append(f'Manager comment: {comment}')
+    if lr.cancellation_reason:
+        message_lines.append(f'Your reason: {lr.cancellation_reason}')
+    send_mail(
+        subject='Your leave cancellation has been Approved',
+        message='\n'.join(message_lines),
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[lr.employee.email],
+        fail_silently=True
+    )
+    messages.success(request, 'Cancellation approved.')
+    return redirect('manager_requests')
+
+@require_http_methods(["POST"])
+def reject_cancellation(request, leave_id):
+    if (resp := _require_login(request)): return resp
+    current_employee = _get_current_employee(request)
+    if not _require_manager(current_employee):
+        return redirect('home')
+    comment = request.POST.get('manager_comment', '')
+    lr = LeaveRequest.objects.get(pk=leave_id, status='CancelRequested')
+    # Revert to Approved since cancellation is rejected
+    lr.status = 'Approved'
+    lr.manager = current_employee
+    lr.manager_comment = comment
+    lr.decided_at = timezone.now()
+    lr.save()
+    logger.info(f"Cancellation rejected by {current_employee.email} for leave {leave_id}")
+    message_lines = [
+        f'Hi {lr.employee.emp_name}, your cancellation request was Rejected.',
+    ]
+    if comment:
+        message_lines.append(f'Manager comment: {comment}')
+    if lr.cancellation_reason:
+        message_lines.append(f'Your reason: {lr.cancellation_reason}')
+    send_mail(
+        subject='Your leave cancellation has been Rejected',
+        message='\n'.join(message_lines),
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[lr.employee.email],
+        fail_silently=True
+    )
+    messages.info(request, 'Cancellation rejected.')
     return redirect('manager_requests')

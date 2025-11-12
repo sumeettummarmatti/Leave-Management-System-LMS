@@ -1,88 +1,88 @@
-<div style="text-align: center; background-color: #F4EADF; min-height: 100vh; padding: 40px; font-family: 'Segoe UI', sans-serif;">
+<div style="text-align: center; background-color: #F4EADF; min-height: 100vh; padding: 2.5rem; font-family: 'Segoe UI', sans-serif;">
 
 <!-- Back button (top-left) -->
-  <div style="width: 100%; display: flex; justify-content: flex-start; padding: 10px 20px 0 20px;">
+  <div style="width: 100%; display: flex; justify-content: flex-start; padding: 0.625rem 1.25rem 0 1.25rem;">
     <a href="{% url 'home' %}"
        style="background-color: #881d0c;              /* warm terracotta button */
               color: #fff;
               text-decoration: none;
-              padding: 10px 20px;
-              border-radius: 25px;
+              padding: 0.625rem 1.25rem;
+              border-radius: 1.5625rem;
               font-weight: 600;
-              box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+              box-shadow: 0 0.1875rem 0.375rem rgba(0,0,0,0.15);
               transition: all 0.2s ease;">
       &lt;&lt; Back to Dashboard
     </a>
   </div>
-  <h3 style="color: #C1785A; margin-top: 30px;">Pending Leave Requests</h3>
+  <h3 style="color: #C1785A; margin-top: 1.875rem;">Pending Leave Requests</h3>
+
+  <style>
+    /* Table styling */
+    table.manager-table {
+      width: 90%;
+      border-collapse: collapse;
+      border: 0.125rem solid #8ABEB9;
+      background-color: #F9F3EE;
+      box-shadow: 0 0 0.625rem rgba(48, 86, 105, 0.2);
+    }
+
+    table.manager-table th {
+      background-color: #305669;
+      color: white;
+      padding: 0.625rem;
+      text-align: center;
+    }
+
+    table.manager-table td {
+      padding: 0.625rem;
+      vertical-align: middle;
+    }
+
+    /* Alternating row colors */
+    .row-even {
+      background-color: #F9F3EE;
+    }
+
+    .row-odd {
+      background-color: #F4EADF;
+    }
+
+    /* Hover effect */
+    table.manager-table tr:hover {
+      background-color: #EAD9C7;
+      transition: background-color 0.2s ease;
+    }
+
+    /* Button styling */
+    button {
+      background-color: #C1785A;
+      color: white;
+      border: none;
+      padding: 0.375rem 0.75rem;
+      border-radius: 0.3125rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    button:hover {
+      background-color: #A55E45;
+    }
+
+    /* Input field styling */
+    input[name="manager_comment"] {
+      border: 1px solid #C1785A;
+      border-radius: 0.3125rem;
+      padding: 0.3125rem;
+      margin-right: 0.3125rem;
+      font-size: 0.875rem;
+      color: #305669;
+      background-color: #FFF9F6;
+    }
+  </style>
 
   {% if pending %}
-    <div style="display: flex; justify-content: center; margin-top: 20px;">
-      <style>
-        /* Table styling */
-        table.manager-table {
-          width: 90%;
-          border-collapse: collapse;
-          border: 2px solid #8ABEB9;
-          background-color: #F9F3EE;
-          box-shadow: 0 0 10px rgba(48, 86, 105, 0.2);
-        }
-
-        table.manager-table th {
-          background-color: #305669;
-          color: white;
-          padding: 10px;
-          text-align: center;
-        }
-
-        table.manager-table td {
-          padding: 10px;
-          vertical-align: middle;
-        }
-
-        /* Alternating row colors */
-        .row-even {
-          background-color: #F9F3EE;
-        }
-
-        .row-odd {
-          background-color: #F4EADF;
-        }
-
-        /* Hover effect */
-        table.manager-table tr:hover {
-          background-color: #EAD9C7;
-          transition: background-color 0.2s ease;
-        }
-
-        /* Button styling */
-        button {
-          background-color: #C1785A;
-          color: white;
-          border: none;
-          padding: 6px 12px;
-          border-radius: 5px;
-          font-weight: 600;
-          cursor: pointer;
-          transition: background-color 0.2s ease;
-        }
-
-        button:hover {
-          background-color: #A55E45;
-        }
-
-        /* Input field styling */
-        input[name="manager_comment"] {
-          border: 1px solid #C1785A;
-          border-radius: 5px;
-          padding: 5px;
-          margin-right: 5px;
-          font-size: 14px;
-          color: #305669;
-          background-color: #FFF9F6;
-        }
-      </style>
-
+    <div style="display: flex; justify-content: center; margin-top: 1.25rem;">
       <table class="manager-table" border="1">
         <thead>
           <tr>
@@ -95,7 +95,7 @@
         </thead>
         <tbody>
           {% for r in pending %}
-            <tr class="{% cycle 'row-even' 'row-odd' %}">
+            <tr class="{% if forloop.counter0|divisibleby:2 %}row-even{% else %}row-odd{% endif %}">
               <td>{{ r.employee.emp_name }}</td>
               <td>{{ r.leave_type.leave_name }}</td>
               <td>{{ r.start_date }} → {{ r.end_date }}</td>
@@ -118,6 +118,49 @@
       </table>
     </div>
   {% else %}
-    <p style="color: #305669; margin-top: 20px;">No pending requests.</p>
+    <p style="color: #305669; margin-top: 1.25rem;">No pending requests.</p>
+  {% endif %}
+
+  <h3 style="color: #C1785A; margin-top: 1.875rem;">Pending Cancellation Requests</h3>
+  {% if cancel_pending %}
+    <div style="display: flex; justify-content: center; margin-top: 1.25rem;">
+      <table class="manager-table" border="1" style="width:90%;">
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Type</th>
+            <th>Dates</th>
+            <th>Original Reason</th>
+            <th>Cancellation Comment</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in cancel_pending %}
+            <tr class="{% if forloop.counter0|divisibleby:2 %}row-even{% else %}row-odd{% endif %}">
+              <td>{{ r.employee.emp_name }}</td>
+              <td>{{ r.leave_type.leave_name }}</td>
+              <td>{{ r.start_date }} → {{ r.end_date }}</td>
+              <td>{{ r.reason }}</td>
+              <td>{{ r.cancellation_reason|default:"-" }}</td>
+              <td>
+                <form method="post" action="{% url 'approve_cancellation' r.leave_id %}" style="display:inline;">
+                  {% csrf_token %}
+                  <input name="manager_comment" placeholder="Comment">
+                  <button type="submit">Approve Cancellation</button>
+                </form>
+                <form method="post" action="{% url 'reject_cancellation' r.leave_id %}" style="display:inline;">
+                  {% csrf_token %}
+                  <input name="manager_comment" placeholder="Comment">
+                  <button type="submit">Reject Cancellation</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="color: #305669; margin-top: 1.25rem;">No pending cancellation requests.</p>
   {% endif %}
 </div>

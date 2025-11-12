@@ -118,6 +118,8 @@ def login_view(request):
             request.session['employee_id'] = emp.emp_id
             request.session['employee_name'] = emp.emp_name
             request.session['role_id'] = emp.role_id
+            # Set session expiry to match SESSION_COOKIE_AGE (2 minutes default)
+            request.session.set_expiry(settings.SESSION_COOKIE_AGE)
             request.session.save()
 
             mark_user_logged_in(email, request.session.session_key)

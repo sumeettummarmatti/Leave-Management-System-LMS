@@ -39,3 +39,21 @@
 2025-11-11 14:38:23,348 - INFO - Login attempt for email: user@example.com
 2025-11-11 14:38:23,349 - INFO - User user@example.com found in database
 2025-11-11 14:38:23,350 - WARNING - Duplicate login detected for user@example.com
+2025-11-11 23:25:51,654 - INFO - Login attempt for email: user@example.com
+2025-11-11 23:25:51,656 - ERROR - Failed login attempt for user@example.com
+2025-11-11 23:25:51,664 - INFO - Login attempt for email: user@example.com
+2025-11-11 23:25:51,666 - INFO - User user@example.com found in database
+2025-11-11 23:25:51,668 - INFO - User user@example.com logged in successfully
+2025-11-11 23:25:51,676 - INFO - Login attempt for email: user@example.com
+2025-11-11 23:25:51,678 - INFO - User user@example.com found in database
+2025-11-11 23:25:51,681 - INFO - User user@example.com logged in successfully
+2025-11-11 23:25:51,690 - INFO - Logout attempt for user@example.com
+2025-11-11 23:25:51,691 - INFO - User user@example.com logged out successfully
+2025-11-11 23:25:51,700 - INFO - Logout attempt for user@example.com
+2025-11-11 23:25:51,701 - INFO - User user@example.com logged out successfully
+2025-11-11 23:25:51,706 - INFO - Login attempt for email: user@example.com
+2025-11-11 23:25:51,708 - INFO - User user@example.com found in database
+2025-11-11 23:25:51,711 - INFO - User user@example.com logged in successfully
+2025-11-11 23:25:51,715 - INFO - Login attempt for email: user@example.com
+2025-11-11 23:25:51,716 - INFO - User user@example.com found in database
+2025-11-11 23:25:51,717 - WARNING - Duplicate login detected for user@example.com

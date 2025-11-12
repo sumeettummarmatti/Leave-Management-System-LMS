@@ -57,6 +57,10 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+# Session configuration
+# Session timeout: 2 minutes (120 seconds) of inactivity
+SESSION_COOKIE_AGE = 120  # 2 minutes in seconds
+
 ROOT_URLCONF = "lms.urls"
 
 TEMPLATES = [

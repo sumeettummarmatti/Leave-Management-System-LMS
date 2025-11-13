@@ -19,6 +19,7 @@ lms/media/
 
 lms/*.log
 lms/logs/
+*.log
 
 .vscode/
 .idea/

@@ -1,0 +1,102 @@
+2025-11-13 09:14:57,540 - INFO - siya@gmail.com opened Apply Leave page
+2025-11-13 12:16:04,615 - INFO - alice@example.com opened Apply Leave page
+2025-11-13 12:16:06,237 - INFO - alice@example.com opened Apply Leave page
+2025-11-13 12:16:06,238 - INFO - Leave apply attempt by alice@example.com | Type ID: 61 | Dates: 2025-01-10 to 2025-01-05
+2025-11-13 12:16:07,535 - INFO - alice@example.com opened Apply Leave page
+2025-11-13 12:16:07,536 - INFO - Leave apply attempt by alice@example.com | Type ID: 62 | Dates:  to 
+2025-11-13 12:16:08,989 - INFO - alice@example.com opened Apply Leave page
+2025-11-13 12:16:08,989 - INFO - Leave apply attempt by alice@example.com | Type ID: 64 | Dates: 2025-02-01 to 2025-02-03
+2025-11-13 12:16:09,240 - INFO - Leave request submitted by alice@example.com
+2025-11-13 12:16:11,861 - INFO - Cancellation approved by mike.manager@example.com for leave 60
+2025-11-13 12:16:13,993 - INFO - Cancellation rejected by mike.manager@example.com for leave 61
+2025-11-13 12:16:16,601 - INFO - Cancellation requested by bob@example.com for leave 63
+2025-11-13 12:24:32,048 - INFO - alice@example.com opened Apply Leave page
+2025-11-13 12:24:34,165 - INFO - alice@example.com opened Apply Leave page
+2025-11-13 12:24:34,166 - INFO - Leave apply attempt by alice@example.com | Type ID: 84 | Dates: 2025-01-10 to 2025-01-05
+2025-11-13 12:24:35,646 - INFO - alice@example.com opened Apply Leave page
+2025-11-13 12:24:35,647 - INFO - Leave apply attempt by alice@example.com | Type ID: 85 | Dates:  to 
+2025-11-13 12:24:37,250 - INFO - alice@example.com opened Apply Leave page
+2025-11-13 12:24:37,251 - INFO - Leave apply attempt by alice@example.com | Type ID: 87 | Dates: 2025-02-01 to 2025-02-03
+2025-11-13 12:24:39,217 - INFO - Cancellation approved by mike.manager@example.com for leave 81
+2025-11-13 12:24:40,681 - INFO - Cancellation rejected by mike.manager@example.com for leave 82
+2025-11-13 12:24:43,457 - INFO - Cancellation requested by bob@example.com for leave 84
+2025-11-13 12:27:01,821 - INFO - alice@example.com opened Apply Leave page
+2025-11-13 12:27:03,401 - INFO - alice@example.com opened Apply Leave page
+2025-11-13 12:27:03,402 - INFO - Leave apply attempt by alice@example.com | Type ID: 107 | Dates: 2025-01-10 to 2025-01-05
+2025-11-13 12:27:04,332 - INFO - alice@example.com opened Apply Leave page
+2025-11-13 12:27:04,333 - INFO - Leave apply attempt by alice@example.com | Type ID: 108 | Dates:  to 
+2025-11-13 12:27:05,730 - INFO - alice@example.com opened Apply Leave page
+2025-11-13 12:27:05,731 - INFO - Leave apply attempt by alice@example.com | Type ID: 110 | Dates: 2025-11-15 to 2025-11-17
+2025-11-13 12:27:05,935 - INFO - Leave request submitted by alice@example.com
+2025-11-13 12:27:09,044 - INFO - Cancellation approved by mike.manager@example.com for leave 103
+2025-11-13 12:27:10,440 - INFO - Cancellation rejected by mike.manager@example.com for leave 104
+2025-11-13 12:27:13,446 - INFO - Cancellation requested by bob@example.com for leave 106
+2025-11-13 12:29:26,680 - INFO - testfina@gma.com opened Apply Leave page
+2025-11-13 12:29:59,470 - INFO - testfina@gma.com opened Apply Leave page
+2025-11-13 12:29:59,471 - INFO - Leave apply attempt by testfina@gma.com | Type ID: 5 | Dates: 2025-11-03 to 2025-11-11
+2025-11-13 12:29:59,653 - INFO - testfina@gma.com opened Apply Leave page
+2025-11-13 12:30:22,761 - INFO - testfina@gma.com opened Apply Leave page
+2025-11-13 12:30:22,761 - INFO - Leave apply attempt by testfina@gma.com | Type ID: 5 | Dates: 2025-11-19 to 2025-11-21
+2025-11-13 12:30:23,063 - INFO - Leave request submitted by testfina@gma.com
+2025-11-13 12:30:47,717 - INFO - testfina@gma.com opened Apply Leave page
+2025-11-13 12:30:58,535 - INFO - testfina@gma.com opened Apply Leave page
+2025-11-13 12:30:58,535 - INFO - Leave apply attempt by testfina@gma.com | Type ID: 5 | Dates: 2025-11-18 to 2026-01-21
+2025-11-13 12:30:58,602 - WARNING - testfina@gma.com attempted to request 65 days exceeding max 12 for Sick Leave
+2025-11-13 12:30:58,713 - INFO - testfina@gma.com opened Apply Leave page
+2025-11-13 12:35:35,719 - INFO - testfina@gma.com opened Apply Leave page
+2025-11-13 12:35:49,953 - INFO - testfina@gma.com opened Apply Leave page
+2025-11-13 12:35:49,954 - INFO - Leave apply attempt by testfina@gma.com | Type ID: 5 | Dates: 2025-10-13 to 2025-10-31
+2025-11-13 12:35:50,372 - INFO - testfina@gma.com opened Apply Leave page
+2025-11-13 12:36:04,499 - INFO - testfina@gma.com opened Apply Leave page
+2025-11-13 12:36:04,499 - INFO - Leave apply attempt by testfina@gma.com | Type ID: 5 | Dates: 2025-11-14 to 2026-02-12
+2025-11-13 12:36:04,961 - WARNING - testfina@gma.com attempted to request 91 days exceeding max 12 for Sick Leave
+2025-11-13 12:36:07,038 - INFO - testfina@gma.com opened Apply Leave page
+2025-11-13 12:36:27,077 - INFO - testfina@gma.com opened Apply Leave page
+2025-11-13 12:36:27,077 - INFO - Leave apply attempt by testfina@gma.com | Type ID: 5 | Dates: 2025-11-25 to 2025-11-27
+2025-11-13 12:36:27,318 - INFO - Leave request submitted by testfina@gma.com
+2025-11-13 12:36:42,094 - INFO - siya@gmail.com opened Apply Leave page
+2025-11-13 12:36:51,287 - INFO - siya@gmail.com opened Apply Leave page
+2025-11-13 12:36:51,287 - INFO - Leave apply attempt by siya@gmail.com | Type ID: 2 | Dates: 2025-11-19 to 2025-11-27
+2025-11-13 12:36:51,345 - WARNING - siya@gmail.com attempted to request 9 days exceeding max 8 for Casual Leave
+2025-11-13 12:36:51,475 - INFO - siya@gmail.com opened Apply Leave page
+2025-11-13 12:44:37,848 - INFO - sumeettummarmatti@gmail.com opened Apply Leave page
+2025-11-13 12:44:51,542 - INFO - sumeettummarmatti@gmail.com opened Apply Leave page
+2025-11-13 12:44:51,542 - INFO - Leave apply attempt by sumeettummarmatti@gmail.com | Type ID: 5 | Dates: 2025-11-13 to 2025-11-20
+2025-11-13 12:44:51,647 - INFO - sumeettummarmatti@gmail.com opened Apply Leave page
+2025-11-13 12:45:01,805 - INFO - sumeettummarmatti@gmail.com opened Apply Leave page
+2025-11-13 12:45:01,805 - INFO - Leave apply attempt by sumeettummarmatti@gmail.com | Type ID: 5 | Dates: 2025-11-14 to 2025-11-19
+2025-11-13 12:45:02,050 - INFO - Leave request submitted by sumeettummarmatti@gmail.com
+2025-11-13 12:45:27,423 - INFO - sumeettummarmatti@gmail.com opened Apply Leave page
+2025-11-13 12:45:38,839 - INFO - sumeettummarmatti@gmail.com opened Apply Leave page
+2025-11-13 12:45:38,839 - INFO - Leave apply attempt by sumeettummarmatti@gmail.com | Type ID: 6 | Dates: 2025-12-16 to 2025-12-26
+2025-11-13 12:45:39,043 - INFO - Leave request submitted by sumeettummarmatti@gmail.com
+2025-11-13 12:45:55,367 - WARNING - Leave 40 rejected by managerf@gmail.com for testfina@gma.com
+2025-11-13 12:45:57,124 - WARNING - Leave 41 rejected by managerf@gmail.com for testfina@gma.com
+2025-11-13 12:46:01,921 - INFO - Leave 42 approved by managerf@gmail.com for sumeettummarmatti@gmail.com
+2025-11-13 12:46:06,476 - WARNING - Leave 43 rejected by managerf@gmail.com for sumeettummarmatti@gmail.com
+2025-11-13 12:47:16,902 - INFO - Cancellation requested by sumeettummarmatti@gmail.com for leave 42
+2025-11-13 14:28:31,537 - INFO - sumeettummarmatti@gmail.com opened Apply Leave page
+2025-11-13 14:28:58,063 - INFO - sumeettummarmatti@gmail.com opened Apply Leave page
+2025-11-13 14:28:58,063 - INFO - Leave apply attempt by sumeettummarmatti@gmail.com | Type ID: 6 | Dates: 2026-01-12 to 2026-01-22
+2025-11-13 14:28:58,235 - INFO - Leave request submitted by sumeettummarmatti@gmail.com
+2025-11-13 14:29:54,242 - INFO - Cancellation rejected by managerf@gmail.com for leave 42
+2025-11-13 20:07:56,566 - WARNING - Leave 44 rejected by managerf@gmail.com for sumeettummarmatti@gmail.com
+2025-11-13 20:10:04,127 - INFO - sumeettummarmatti@gmail.com opened Apply Leave page
+2025-11-13 20:10:17,818 - INFO - sumeettummarmatti@gmail.com opened Apply Leave page
+2025-11-13 20:10:17,819 - INFO - Leave apply attempt by sumeettummarmatti@gmail.com | Type ID: 5 | Dates: 2025-11-19 to 2025-11-21
+2025-11-13 20:10:17,962 - INFO - Leave request submitted by sumeettummarmatti@gmail.com
+2025-11-13 20:10:20,660 - INFO - Cancellation requested by sumeettummarmatti@gmail.com for leave 42
+2025-11-13 20:10:40,742 - WARNING - Leave 45 rejected by managerf@gmail.com for sumeettummarmatti@gmail.com
+2025-11-13 20:10:50,621 - INFO - Cancellation approved by managerf@gmail.com for leave 42
+2025-11-13 20:23:35,442 - INFO - sumeettummarmatti@gmail.com opened Apply Leave page
+2025-11-13 20:23:49,863 - INFO - sumeettummarmatti@gmail.com opened Apply Leave page
+2025-11-13 20:23:49,864 - INFO - Leave apply attempt by sumeettummarmatti@gmail.com | Type ID: 5 | Dates: 2025-11-17 to 2025-11-19
+2025-11-13 20:23:50,060 - INFO - Leave request submitted by sumeettummarmatti@gmail.com
+2025-11-13 20:24:04,311 - INFO - sumeettummarmatti@gmail.com opened Apply Leave page
+2025-11-13 20:24:19,562 - INFO - sumeettummarmatti@gmail.com opened Apply Leave page
+2025-11-13 20:24:19,562 - INFO - Leave apply attempt by sumeettummarmatti@gmail.com | Type ID: 6 | Dates: 2025-12-08 to 2025-12-17
+2025-11-13 20:24:19,711 - INFO - Leave request submitted by sumeettummarmatti@gmail.com
+2025-11-13 20:24:41,693 - INFO - Leave 46 approved by managerf@gmail.com for sumeettummarmatti@gmail.com
+2025-11-13 20:24:55,852 - WARNING - Leave 47 rejected by managerf@gmail.com for sumeettummarmatti@gmail.com
+2025-11-13 20:25:39,954 - INFO - Cancellation requested by sumeettummarmatti@gmail.com for leave 46
+2025-11-13 20:26:00,011 - INFO - Cancellation approved by managerf@gmail.com for leave 46

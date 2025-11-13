@@ -13,6 +13,7 @@ from django.utils.dateparse import parse_date
 from .password_policy import validate_password_against_policy  # add this import
 from .models import PasswordPolicy
 from .utils import mark_user_logged_in, mark_user_logged_out, is_user_logged_in_elsewhere
+from .lockout_helpers import check_account_lockout, record_failed_attempt, clear_failed_attempts, get_remaining_attempts
 from django.contrib.messages import get_messages
 import logging
 import os
@@ -100,9 +101,21 @@ def login_view(request):
         logger.info(f"Login attempt for email: {email}")
         password = hash_password(request.POST['password'])
 
+        # Check if account is locked (Story 4.6)
+        is_locked, remaining_minutes = check_account_lockout(email)
+        if is_locked:
+            # Clear any existing session cache for locked accounts to prevent duplicate login messages
+            mark_user_logged_out(email)
+            logger.warning(f"Login attempt blocked - account locked for {email}. Remaining: {remaining_minutes} minutes")
+            messages.error(request, f'Account is locked due to too many failed login attempts. Please try again in {remaining_minutes} minute(s).')
+            return redirect('login')
+
         try:
             emp = Employee.objects.get(email=email, password=password)
             logger.info(f"User {email} found in database")
+
+            # Clear failed attempts on successful login (Story 4.6)
+            clear_failed_attempts(email)
 
             # Ensure session key exists
             if not request.session.session_key:
@@ -127,8 +140,17 @@ def login_view(request):
             return redirect('home')
 
         except Employee.DoesNotExist:
-            logger.error(f"Failed login attempt for {email}")
-            messages.error(request, 'Invalid email or password')
+            # Record failed login attempt (Story 4.6)
+            record_failed_attempt(email)
+            remaining = get_remaining_attempts(email)
+            logger.error(f"Failed login attempt for {email}. Remaining attempts: {remaining}")
+            
+            # Check if account is now locked after this failed attempt
+            is_locked, remaining_minutes = check_account_lockout(email)
+            if is_locked:
+                messages.error(request, f'Account has been locked due to too many failed login attempts. Please try again in {remaining_minutes} minute(s).')
+            else:
+                messages.error(request, f'Invalid email or password. {remaining} attempt(s) remaining before account lockout.')
             return redirect('login')
 
     return render(request, 'login.html')

@@ -26,6 +26,8 @@ policy = PasswordPolicy(
 class HRViewTests(TestCase):
     def setUp(self):
         # Create HR employee
+        self.dept_hr = Department.objects.create(dept_id=5, dept_name="Human Resources")
+        self.dept_eng = Department.objects.create(dept_id=1, dept_name="Engineering")
         self.hr = Employee.objects.create(
             emp_id=100,
             emp_name="HR User",
@@ -181,6 +183,41 @@ class HRViewTests(TestCase):
         self.assertEqual(metrics['pending_requests'], 2) 
         
         self.assertEqual(metrics['total_days_ytd'], 1)
+
+    def test_hr_leave_reports_view_accessible(self):
+        response = self.client.get(reverse("hr_leave_reports"))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'hr_leave_reports.html')
+        self.assertIn('records', response.context)
+
+    def test_hr_leave_reports_filters_by_status(self):
+        approved_leave = LeaveRequest.objects.create(
+            employee=self.manager,
+            leave_type=self.leave_type,
+            start_date=date.today(),
+            end_date=date.today(),
+            status='Approved'
+        )
+        response = self.client.get(reverse("hr_leave_reports"), {'status': 'Approved'})
+        self.assertEqual(response.status_code, 200)
+        records = response.context['records']
+        self.assertTrue(all(record.status == 'Approved' for record in records))
+        self.assertIn(approved_leave.leave_id, [record.leave_id for record in records])
+
+    def test_hr_leave_reports_csv_export(self):
+        LeaveRequest.objects.create(
+            employee=self.manager,
+            leave_type=self.leave_type,
+            start_date=date.today(),
+            end_date=date.today(),
+            status='Approved'
+        )
+        response = self.client.get(reverse("hr_leave_reports"), {'export': 'csv'})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'text/csv')
+        self.assertIn('leave_report_', response['Content-Disposition'])
+        content = response.content.decode('utf-8')
+        self.assertIn(self.manager.emp_name, content)
 
 
 class HRPasswordPolicyTests(TestCase):

@@ -1,13 +1,18 @@
-from django.shortcuts import render, redirect
+import csv
+from datetime import date
+
+from django import forms
 from django.contrib import messages
+from django.db.models import Count
+from django.http import HttpResponse
+from django.shortcuts import render, redirect
 from django.utils import timezone
+from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_http_methods
-from leave_management.models import LeaveType, LeaveRequest
+
 from accounts.models import Employee
 from accounts.models import PasswordPolicy
-from django import forms
-from datetime import date
-from django.db.models import Count
+from leave_management.models import LeaveType, LeaveRequest, STATUS_CHOICES
 from manager_dashboard.models import Department
 
 
@@ -159,6 +164,164 @@ def hr_leave_requests(request):
         'no_managers': no_managers,
     }
     return render(request, 'hr_leave_requests.html', context)
+
+@require_http_methods(["GET"])
+def hr_leave_reports(request):
+    if (resp := _require_login(request)):
+        return resp
+    current_employee = _get_current_employee(request)
+    if not _require_hr(current_employee):
+        messages.error(request, "Access denied")
+        return redirect('home')
+
+    raw_start = request.GET.get('start_date', '')
+    raw_end = request.GET.get('end_date', '')
+    selected_status = request.GET.get('status', 'all')
+    selected_department = request.GET.get('department', 'all')
+    selected_leave_type = request.GET.get('leave_type', 'all')
+
+    start_date = parse_date(raw_start) if raw_start else None
+    end_date = parse_date(raw_end) if raw_end else None
+
+    if start_date and end_date and end_date < start_date:
+        messages.error(request, "End date cannot be earlier than start date.")
+        start_date, end_date = end_date, start_date
+        raw_start, raw_end = start_date.isoformat(), end_date.isoformat()
+
+    queryset = LeaveRequest.objects.select_related('employee', 'leave_type', 'manager').order_by('-start_date')
+
+    if start_date:
+        queryset = queryset.filter(start_date__gte=start_date)
+    if end_date:
+        queryset = queryset.filter(end_date__lte=end_date)
+    if selected_status != 'all':
+        queryset = queryset.filter(status=selected_status)
+    if selected_department != 'all':
+        try:
+            dept_value = int(selected_department)
+            queryset = queryset.filter(employee__dept_id=dept_value)
+        except (TypeError, ValueError):
+            messages.error(request, "Invalid department filter ignored.")
+    if selected_leave_type != 'all':
+        try:
+            lt_value = int(selected_leave_type)
+            queryset = queryset.filter(leave_type_id=lt_value)
+        except (TypeError, ValueError):
+            messages.error(request, "Invalid leave type filter ignored.")
+
+    department_lookup = {dept.dept_id: dept.dept_name for dept in Department.objects.all()}
+    records = list(queryset)
+    for record in records:
+        if record.employee.dept_id is None:
+            record.department_name = None
+        else:
+            record.department_name = department_lookup.get(
+                record.employee.dept_id,
+                f"Department {record.employee.dept_id}"
+            )
+
+    total_requests = len(records)
+    total_employees = len({record.employee_id for record in records})
+    total_days = sum(record.total_days for record in records)
+
+    status_breakdown = (
+        queryset.values('status')
+        .annotate(count=Count('leave_id'))
+        .order_by('-count')
+    )
+    leave_type_breakdown = (
+        queryset.values('leave_type__leave_name')
+        .annotate(count=Count('leave_id'))
+        .order_by('-count')
+    )
+    dept_breakdown_raw = (
+        queryset.values('employee__dept_id')
+        .annotate(count=Count('leave_id'))
+        .order_by('-count')
+    )
+    department_breakdown = [
+        {
+            'name': department_lookup.get(row['employee__dept_id'], f"Department {row['employee__dept_id']}"),
+            'count': row['count'],
+        }
+        for row in dept_breakdown_raw
+        if row['employee__dept_id'] is not None
+    ]
+
+    if request.GET.get('export') == 'csv':
+        response = HttpResponse(content_type='text/csv')
+        response['Content-Disposition'] = f'attachment; filename=leave_report_{timezone.now().date()}.csv'
+        writer = csv.writer(response)
+        writer.writerow([
+            'Employee',
+            'Department',
+            'Leave Type',
+            'Start Date',
+            'End Date',
+            'Status',
+            'Total Days',
+            'Reason',
+            'Manager',
+            'Manager Comment',
+        ])
+        for record in records:
+            dept_name = ''
+            if record.employee.dept_id is not None:
+                dept_name = department_lookup.get(record.employee.dept_id, f"Department {record.employee.dept_id}")
+            writer.writerow([
+                record.employee.emp_name,
+                dept_name,
+                record.leave_type.leave_name if record.leave_type else '',
+                record.start_date,
+                record.end_date,
+                record.status,
+                record.total_days,
+                record.reason or '',
+                record.manager.emp_name if record.manager else '',
+                record.manager_comment or '',
+            ])
+        return response
+
+    departments = [{'id': 'all', 'name': 'All Departments'}]
+    for dept in Department.objects.order_by('dept_name'):
+        departments.append({'id': str(dept.dept_id), 'name': dept.dept_name})
+
+    # Get unique leave types by name (in case of duplicates)
+    seen_names = set()
+    unique_leave_types = []
+    for lt in LeaveType.objects.order_by('leave_name'):
+        if lt.leave_name not in seen_names:
+            unique_leave_types.append({'id': str(lt.leave_type_id), 'name': lt.leave_name})
+            seen_names.add(lt.leave_name)
+    leave_types = [{'id': 'all', 'name': 'All Leave Types'}] + unique_leave_types
+
+    statuses = [('all', 'All Statuses')] + list(STATUS_CHOICES)
+    export_params = request.GET.copy()
+    export_params['export'] = 'csv'
+
+    context = {
+        'emp_name': current_employee.emp_name,
+        'records': records,
+        'total_requests': total_requests,
+        'total_employees': total_employees,
+        'total_days': total_days,
+        'status_breakdown': status_breakdown,
+        'leave_type_breakdown': leave_type_breakdown,
+        'department_breakdown': department_breakdown,
+        'departments': departments,
+        'leave_types': leave_types,
+        'statuses': statuses,
+        'filters': {
+            'start_date': raw_start,
+            'end_date': raw_end,
+            'status': selected_status,
+            'department': selected_department,
+            'leave_type': selected_leave_type,
+        },
+        'department_lookup': department_lookup,
+        'export_query': export_params.urlencode(),
+    }
+    return render(request, 'hr_leave_reports.html', context)
 
 # Approve manager leave
 @require_http_methods(["POST"])

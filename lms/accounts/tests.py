@@ -2,11 +2,22 @@ from django.test import TestCase, Client
 from django.urls import reverse
 from django.contrib.messages import get_messages
 from django.db import transaction, IntegrityError
+from django.conf import settings
 from accounts.models import Employee
 from accounts.views import hash_password
 from datetime import date
 from accounts.models import PasswordPolicy
 from unittest.mock import patch
+from django.http import HttpResponse
+from django.contrib import messages
+from accounts.lockout_policy import ACTIVE_LOCKOUT_POLICY, AccountLockoutPolicy
+from accounts.lockout_helpers import (
+    check_account_lockout,
+    record_failed_attempt,
+    clear_failed_attempts,
+    get_remaining_attempts,
+)
+import time
 
 
 class EmployeeModelTests(TestCase):
@@ -159,3 +170,242 @@ class AccountsViewTests(TestCase):
 
         # Ensure the second session did NOT set employee_id
         self.assertNotIn("employee_id", second_client.session)
+
+# -------------------- Account Lockout: Helpers --------------------
+class LockoutHelpersTests(TestCase):
+    def setUp(self):
+        self._original_policy = AccountLockoutPolicy(
+            max_failed_attempts=ACTIVE_LOCKOUT_POLICY.max_failed_attempts,
+            lockout_duration_minutes=ACTIVE_LOCKOUT_POLICY.lockout_duration_minutes,
+        )
+        ACTIVE_LOCKOUT_POLICY.max_failed_attempts = 3
+        ACTIVE_LOCKOUT_POLICY.lockout_duration_minutes = 1
+        self.email = "lockout-user@example.com"
+
+    def tearDown(self):
+        ACTIVE_LOCKOUT_POLICY.max_failed_attempts = self._original_policy.max_failed_attempts
+        ACTIVE_LOCKOUT_POLICY.lockout_duration_minutes = self._original_policy.lockout_duration_minutes
+        clear_failed_attempts(self.email)
+
+    def test_policy_defaults_and_mutation(self):
+        policy = AccountLockoutPolicy()
+        self.assertEqual(policy.max_failed_attempts, 5)
+        self.assertEqual(policy.lockout_duration_minutes, 2)
+        policy.max_failed_attempts = 7
+        policy.lockout_duration_minutes = 15
+        self.assertEqual(policy.max_failed_attempts, 7)
+        self.assertEqual(policy.lockout_duration_minutes, 15)
+
+    def test_record_failed_attempt_increments_and_locks_at_threshold(self):
+        is_locked, remaining = check_account_lockout(self.email)
+        self.assertFalse(is_locked)
+        self.assertEqual(remaining, 0)
+        self.assertEqual(get_remaining_attempts(self.email), 3)
+
+        record_failed_attempt(self.email)
+        self.assertEqual(get_remaining_attempts(self.email), 2)
+        self.assertFalse(check_account_lockout(self.email)[0])
+
+        record_failed_attempt(self.email)
+        self.assertEqual(get_remaining_attempts(self.email), 1)
+        self.assertFalse(check_account_lockout(self.email)[0])
+
+        record_failed_attempt(self.email)
+        self.assertEqual(get_remaining_attempts(self.email), 0)
+        is_locked, minutes_left = check_account_lockout(self.email)
+        self.assertTrue(is_locked)
+        self.assertGreaterEqual(minutes_left, 1)
+
+    def test_clear_failed_attempts_resets_state(self):
+        record_failed_attempt(self.email)
+        record_failed_attempt(self.email)
+        self.assertEqual(get_remaining_attempts(self.email), 1)
+
+        clear_failed_attempts(self.email)
+        is_locked, remaining = check_account_lockout(self.email)
+        self.assertFalse(is_locked)
+        self.assertEqual(remaining, 0)
+        self.assertEqual(get_remaining_attempts(self.email), ACTIVE_LOCKOUT_POLICY.max_failed_attempts)
+
+    def test_lockout_expires_after_duration(self):
+        # Use uniform default duration of 2 minutes and simulate time progression
+        from datetime import timedelta
+        from django.utils import timezone as django_timezone
+        start = django_timezone.now()
+
+        ACTIVE_LOCKOUT_POLICY.max_failed_attempts = 1
+        ACTIVE_LOCKOUT_POLICY.lockout_duration_minutes = 2
+
+        # First, create lock at t = start
+        from unittest.mock import patch
+        with patch("accounts.lockout_helpers.timezone") as mock_tz:
+            mock_tz.now.return_value = start
+            # record failed attempt to trigger lock
+            record_failed_attempt(self.email)
+
+            # At start + 1 minute, still locked
+            mock_tz.now.return_value = start + timedelta(minutes=1)
+            is_locked_mid, _ = check_account_lockout(self.email)
+            self.assertTrue(is_locked_mid)
+
+            # After 2 minutes (+1s), unlocked
+            mock_tz.now.return_value = start + timedelta(minutes=2, seconds=1)
+            is_locked_end, remaining = check_account_lockout(self.email)
+            self.assertFalse(is_locked_end)
+            self.assertEqual(remaining, 0)
+
+
+# -------------------- Account Lockout: Admin Configuration View --------------------
+class LockoutConfigurationViewTests(TestCase):
+    def setUp(self):
+        self.client = Client()
+        self.hr = Employee.objects.create(
+            emp_name="HR Admin",
+            email="hr@example.com",
+            password=hash_password("strongpass"),
+            dept_id=5,
+            role_id=4,
+            joining_date=date.today(),
+        )
+        self.user = Employee.objects.create(
+            emp_name="Regular User",
+            email="regular@example.com",
+            password=hash_password("regularpass"),
+            dept_id=1,
+            role_id=2,
+            joining_date=date.today(),
+        )
+
+    def _login_as(self, employee):
+        session = self.client.session
+        session["employee_id"] = employee.emp_id
+        session["employee_name"] = employee.emp_name
+        session["role_id"] = employee.role_id
+        session.save()
+
+    def test_redirect_if_not_logged_in(self):
+        response = self.client.get(reverse("configure_account_lockout"))
+        self.assertEqual(response.status_code, 302)
+
+    def test_access_denied_for_non_hr(self):
+        self._login_as(self.user)
+        response = self.client.get(reverse("configure_account_lockout"), follow=True)
+        msgs = [m.message for m in get_messages(response.wsgi_request)]
+        self.assertTrue(any("Access denied. Only HR" in m for m in msgs))
+
+    @patch("accounts.lockout_views.render", side_effect=lambda req, tpl, ctx: HttpResponse("OK"))
+    def test_get_as_hr_shows_current_values(self, _render):
+        self._login_as(self.hr)
+        response = self.client.get(reverse("configure_account_lockout"))
+        self.assertEqual(response.status_code, 200)
+
+    @patch("accounts.lockout_views.render", side_effect=lambda req, tpl, ctx: HttpResponse("OK"))
+    def test_post_invalid_values_shows_errors(self, _render):
+        self._login_as(self.hr)
+        response = self.client.post(reverse("configure_account_lockout"), {
+            "max_failed_attempts": "0",
+            "lockout_duration_minutes": "10",
+        }, follow=True)
+        msgs = [m.message for m in get_messages(response.wsgi_request)]
+        self.assertTrue(any("at least 1" in m for m in msgs))
+
+        response = self.client.post(reverse("configure_account_lockout"), {
+            "max_failed_attempts": "3",
+            "lockout_duration_minutes": "0",
+        }, follow=True)
+        msgs = [m.message for m in get_messages(response.wsgi_request)]
+        self.assertTrue(any("at least 1 minute" in m for m in msgs))
+
+    def test_post_valid_values_updates_policy(self):
+        self._login_as(self.hr)
+        response = self.client.post(reverse("configure_account_lockout"), {
+            "max_failed_attempts": "6",
+            "lockout_duration_minutes": "12",
+        })
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(ACTIVE_LOCKOUT_POLICY.max_failed_attempts, 6)
+        self.assertEqual(ACTIVE_LOCKOUT_POLICY.lockout_duration_minutes, 12)
+
+
+class SessionTimeoutConfigurationViewTests(TestCase):
+    def setUp(self):
+        self.client = Client()
+        self._original_timeout = settings.SESSION_COOKIE_AGE
+        self.hr = Employee.objects.create(
+            emp_name="HR Admin",
+            email="hr-session@example.com",
+            password=hash_password("strongpass"),
+            dept_id=5,
+            role_id=4,
+            joining_date=date.today(),
+        )
+        self.user = Employee.objects.create(
+            emp_name="Regular User",
+            email="regular-session@example.com",
+            password=hash_password("regularpass"),
+            dept_id=1,
+            role_id=2,
+            joining_date=date.today(),
+        )
+
+    def tearDown(self):
+        settings.SESSION_COOKIE_AGE = self._original_timeout
+
+    def _login_as(self, employee):
+        session = self.client.session
+        session["employee_id"] = employee.emp_id
+        session["employee_name"] = employee.emp_name
+        session["role_id"] = employee.role_id
+        session.save()
+
+    def test_redirect_if_not_logged_in(self):
+        response = self.client.get(reverse("configure_session_timeout"))
+        self.assertEqual(response.status_code, 302)
+
+    def test_access_denied_for_non_hr(self):
+        self._login_as(self.user)
+        response = self.client.get(reverse("configure_session_timeout"), follow=True)
+        msgs = [m.message for m in get_messages(response.wsgi_request)]
+        self.assertTrue(any("Access denied" in m for m in msgs))
+
+    @patch("accounts.session_views.render")
+    def test_get_as_hr_shows_current_timeout(self, mock_render):
+        mock_render.return_value = HttpResponse("OK")
+        settings.SESSION_COOKIE_AGE = 1800
+        self._login_as(self.hr)
+
+        response = self.client.get(reverse("configure_session_timeout"))
+
+        self.assertEqual(response.status_code, 200)
+        mock_render.assert_called_once()
+        _, _, context = mock_render.call_args[0]
+        self.assertEqual(context["current_timeout_minutes"], 30)
+        self.assertEqual(context["emp_name"], self.hr.emp_name)
+
+    @patch("accounts.session_views.render", side_effect=lambda req, tpl, ctx: HttpResponse("OK"))
+    def test_post_invalid_timeout_shows_error(self, _render):
+        self._login_as(self.hr)
+
+        response = self.client.post(reverse("configure_session_timeout"), {
+            "timeout_minutes": "0",
+        }, follow=True)
+        msgs = [m.message for m in get_messages(response.wsgi_request)]
+        self.assertTrue(any("Timeout must be a positive integer" in m for m in msgs))
+
+        response = self.client.post(reverse("configure_session_timeout"), {
+            "timeout_minutes": "abc",
+        }, follow=True)
+        msgs = [m.message for m in get_messages(response.wsgi_request)]
+        self.assertTrue(any("Timeout must be a positive integer" in m for m in msgs))
+
+    def test_post_valid_timeout_updates_setting(self):
+        self._login_as(self.hr)
+
+        response = self.client.post(reverse("configure_session_timeout"), {
+            "timeout_minutes": "2",
+        })
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(settings.SESSION_COOKIE_AGE, 120)
+        session = self.client.session
+        self.assertEqual(session.get_expiry_age(), 120)

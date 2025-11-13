@@ -1,121 +1,207 @@
-<body style="margin: 0;
-             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-             background-color: #E8DCCB;               /* dark beige background */
-             color: #305669;                          /* deep teal text */
-             min-height: 100vh;
-             display: flex;
-             flex-direction: column;
-             align-items: center;
-             padding: 30px;">
+<style>
+  :root {
+    color-scheme: light;
+  }
+
+  .apply-body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #E8DCCB;
+    color: #305669;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1.5rem;
+  }
+
+  .back-container {
+    width: 100%;
+    display: flex;
+    justify-content: flex-start;
+    padding: 0.625rem 1.25rem 0;
+  }
+
+  .back-link {
+    background-color: #881d0c;
+    color: #fff;
+    text-decoration: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 1.5rem;
+    font-weight: 600;
+    box-shadow: 0 0.1875rem 0.375rem rgba(0, 0, 0, 0.15);
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .back-link:hover {
+    opacity: 0.9;
+  }
+
+  .form-heading {
+    margin: 1.5rem 0 0.75rem;
+    text-align: center;
+    color: #C1785A;
+    font-size: 1.625rem;
+    font-weight: 700;
+  }
+
+  .flash-container {
+    width: min(24rem, 90vw);
+    margin: 0.625rem 0;
+  }
+
+  .flash-message {
+    padding: 0.75rem 1rem;
+    border-radius: 0.625rem;
+    margin-bottom: 0.5rem;
+    border-left: 0.375rem solid;
+    box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.08);
+    line-height: 1.4;
+  }
+
+  .flash-message.success {
+    background-color: #d9f2e6;
+    color: #0f5132;
+    border-left-color: #198754;
+  }
+
+  .flash-message.warning {
+    background-color: #fff3cd;
+    color: #664d03;
+    border-left-color: #ffca2c;
+  }
+
+  .flash-message.error,
+  .flash-message.danger {
+    background-color: #f8d7da;
+    color: #842029;
+    border-left-color: #dc3545;
+  }
+
+  .flash-message.info,
+  .flash-message.debug,
+  .flash-message.default {
+    background-color: #e7eef5;
+    color: #0d3b66;
+    border-left-color: #0d6efd;
+  }
+
+  .form-card {
+    background-color: #F7EFE6;
+    padding: 2rem 2.5rem;
+    border-radius: 0.875rem;
+    box-shadow: 0 0.5rem 1.25rem rgba(48, 86, 105, 0.15);
+    margin: 1.25rem 0;
+    width: min(24rem, 90vw);
+    border: 0.125rem solid #D0B49F;
+  }
+
+  .form-card label {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-weight: 600;
+    color: #3E2C2C;
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 0.625rem;
+    border-radius: 0.5rem;
+    border: 0.0625rem solid #C1785A;
+    background-color: #FFF9F7;
+    margin-bottom: 1rem;
+    color: #3E2C2C;
+    font-size: 1rem;
+  }
+
+  .form-control:focus {
+    outline: none;
+    border-color: #C1785A;
+    box-shadow: 0 0 0 0.125rem rgba(193, 120, 90, 0.25);
+  }
+
+  textarea.form-control {
+    margin-bottom: 1.25rem;
+    height: 5rem;
+    resize: none;
+  }
+
+  .submit-btn {
+    width: 100%;
+    padding: 0.75rem;
+    border: none;
+    border-radius: 1.5rem;
+    background-color: #C1785A;
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    box-shadow: 0 0.25rem 0.625rem rgba(0, 0, 0, 0.15);
+    transition: background-color 0.2s ease;
+  }
+
+  .submit-btn:hover {
+    background-color: #a86245;
+  }
+
+  .spacer {
+    height: 2.5rem;
+  }
+</style>
+
+<body class="apply-body">
 
   <!-- Back button (top-left) -->
-  <div style="width: 100%; display: flex; justify-content: flex-start; padding: 10px 20px 0 20px;">
-    <a href="{% url 'home' %}"
-       style="background-color: #881d0c;              /* warm terracotta button */
-              color: #fff;
-              text-decoration: none;
-              padding: 10px 20px;
-              border-radius: 25px;
-              font-weight: 600;
-              box-shadow: 0 3px 6px rgba(0,0,0,0.15);
-              transition: all 0.2s ease;">
+  <div class="back-container">
+    <a href="{% url 'home' %}" class="back-link">
       &lt;&lt; Back to Dashboard
     </a>
   </div>
 
   <!-- Heading -->
-  <h3 style="margin: 24px 0 12px 0;
-             text-align: center;
-             color: #C1785A;                          /* maroon-brown heading */
-             font-size: 26px;
-             font-weight: 700;">
+  <h3 class="form-heading">
     Apply for Leave
   </h3>
 
+  <!-- Flash messages -->
+  {% if messages %}
+  <div class="flash-container">
+    {% for message in messages %}
+      {% with message.tags|default:'default' as tag %}
+        <div class="flash-message {{ tag }}">
+          {{ message }}
+        </div>
+      {% endwith %}
+    {% endfor %}
+  </div>
+  {% endif %}
+
   <!-- Form card -->
-  <form method="post"
-        style="background-color: #F7EFE6;             /* light cream form card */
-               padding: 30px 40px;
-               border-radius: 14px;
-               box-shadow: 0 8px 20px rgba(48,86,105,0.15);
-               margin: 20px 0;
-               width: 380px;
-               border: 2px solid #D0B49F;">
+  <form method="post" class="form-card">
     {% csrf_token %}
 
-    <label style="display: block;
-                  margin-bottom: 6px;
-                  font-weight: 600;
-                  color: #3E2C2C;">Leave Type</label>
-    <select name="leave_type_id" required
-            style="width: 100%;
-                   padding: 10px;
-                   border-radius: 8px;
-                   border: 1px solid #C1785A;
-                   background-color: #FFF9F7;
-                   margin-bottom: 16px;
-                   color: #3E2C2C;">
+    <label>Leave Type</label>
+    <select name="leave_type_id" class="form-control" required>
       {% for lt in leave_types %}
         <option value="{{ lt.leave_type_id }}">{{ lt.leave_name }}</option>
       {% endfor %}
     </select>
 
-    <label style="display: block;
-                  margin-bottom: 6px;
-                  font-weight: 600;
-                  color: #3E2C2C;">Start Date</label>
-    <input type="date" name="start_date" required
-           style="width: 100%;
-                  padding: 10px;
-                  border-radius: 8px;
-                  border: 1px solid #C1785A;
-                  background-color: #FFF9F7;
-                  margin-bottom: 16px;
-                  color: #3E2C2C;">
+    <label>Start Date</label>
+    <input type="date" name="start_date" class="form-control" required>
 
-    <label style="display: block;
-                  margin-bottom: 6px;
-                  font-weight: 600;
-                  color: #3E2C2C;">End Date</label>
-    <input type="date" name="end_date" required
-           style="width: 100%;
-                  padding: 10px;
-                  border-radius: 8px;
-                  border: 1px solid #C1785A;
-                  background-color: #FFF9F7;
-                  margin-bottom: 16px;
-                  color: #3E2C2C;">
+    <label>End Date</label>
+    <input type="date" name="end_date" class="form-control" required>
 
-    <label style="display: block;
-                  margin-bottom: 6px;
-                  font-weight: 600;
-                  color: #3E2C2C;">Reason</label>
-    <textarea name="reason"
-              style="width: 100%;
-                     padding: 10px;
-                     border-radius: 8px;
-                     border: 1px solid #C1785A;
-                     background-color: #FFF9F7;
-                     margin-bottom: 20px;
-                     height: 80px;
-                     resize: none;
-                     color: #3E2C2C;"></textarea>
+    <label>Reason</label>
+    <textarea name="reason" class="form-control"></textarea>
 
-    <button type="submit"
-            style="width: 100%;
-                   padding: 12px;
-                   border: none;
-                   border-radius: 25px;
-                   background-color: #C1785A;
-                   color: #fff;
-                   font-weight: 600;
-                   font-size: 15px;
-                   cursor: pointer;
-                   box-shadow: 0 4px 10px rgba(0,0,0,0.15);
-                   transition: background-color 0.2s ease;">
+    <button type="submit" class="submit-btn">
       Submit
     </button>
   </form>
 
-  <div style="height: 40px;"></div>
+  <div class="spacer"></div>
 </body>

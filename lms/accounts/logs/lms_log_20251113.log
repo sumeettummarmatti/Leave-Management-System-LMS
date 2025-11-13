@@ -96,3 +96,41 @@
 2025-11-13 06:11:26,259 - INFO - User kalyan15122005@gmail.com logged in successfully
 2025-11-13 06:19:47,148 - INFO - Logout attempt for kalyan15122005@gmail.com
 2025-11-13 06:19:47,402 - INFO - User kalyan15122005@gmail.com logged out successfully
+2025-11-13 06:47:20,445 - INFO - Login attempt for email: user@example.com
+2025-11-13 06:47:20,449 - ERROR - Failed login attempt for user@example.com. Remaining attempts: 4
+2025-11-13 06:47:20,455 - INFO - Login attempt for email: user@example.com
+2025-11-13 06:47:20,455 - INFO - User user@example.com found in database
+2025-11-13 06:47:20,457 - INFO - User user@example.com logged in successfully
+2025-11-13 06:47:20,465 - INFO - Login attempt for email: user@example.com
+2025-11-13 06:47:20,467 - INFO - User user@example.com found in database
+2025-11-13 06:47:20,469 - INFO - User user@example.com logged in successfully
+2025-11-13 06:47:20,480 - INFO - Logout attempt for user@example.com
+2025-11-13 06:47:20,482 - INFO - User user@example.com logged out successfully
+2025-11-13 06:47:20,487 - INFO - Logout attempt for user@example.com
+2025-11-13 06:47:20,488 - INFO - User user@example.com logged out successfully
+2025-11-13 06:47:20,494 - INFO - Login attempt for email: user@example.com
+2025-11-13 06:47:20,496 - INFO - User user@example.com found in database
+2025-11-13 06:47:20,500 - INFO - User user@example.com logged in successfully
+2025-11-13 06:47:20,502 - INFO - Login attempt for email: user@example.com
+2025-11-13 06:47:20,503 - INFO - User user@example.com found in database
+2025-11-13 06:47:20,504 - WARNING - Duplicate login detected for user@example.com
+2025-11-13 06:53:43,303 - INFO - Login attempt for email: kalyan15122005@gmail.com
+2025-11-13 06:53:44,134 - INFO - User kalyan15122005@gmail.com found in database
+2025-11-13 06:53:44,770 - INFO - User kalyan15122005@gmail.com logged in successfully
+2025-11-13 06:53:48,196 - INFO - Logout attempt for kalyan15122005@gmail.com
+2025-11-13 06:53:48,453 - INFO - User kalyan15122005@gmail.com logged out successfully
+2025-11-13 06:53:50,700 - INFO - Login attempt for email: kalyan15122005@gmail.com
+2025-11-13 06:53:50,773 - ERROR - Failed login attempt for kalyan15122005@gmail.com. Remaining attempts: 4
+2025-11-13 06:53:52,250 - INFO - Login attempt for email: kalyan15122005@gmail.com
+2025-11-13 06:53:52,408 - ERROR - Failed login attempt for kalyan15122005@gmail.com. Remaining attempts: 3
+2025-11-13 06:53:53,760 - INFO - Login attempt for email: kalyan15122005@gmail.com
+2025-11-13 06:53:53,852 - ERROR - Failed login attempt for kalyan15122005@gmail.com. Remaining attempts: 2
+2025-11-13 06:53:55,532 - INFO - Login attempt for email: kalyan15122005@gmail.com
+2025-11-13 06:53:55,746 - ERROR - Failed login attempt for kalyan15122005@gmail.com. Remaining attempts: 1
+2025-11-13 06:53:57,214 - INFO - Login attempt for email: kalyan15122005@gmail.com
+2025-11-13 06:53:57,279 - ERROR - Failed login attempt for kalyan15122005@gmail.com. Remaining attempts: 0
+2025-11-13 06:55:58,355 - INFO - Login attempt for email: kalyan15122005@gmail.com
+2025-11-13 06:55:59,294 - INFO - User kalyan15122005@gmail.com found in database
+2025-11-13 06:55:59,754 - INFO - User kalyan15122005@gmail.com logged in successfully
+2025-11-13 06:56:10,997 - INFO - Logout attempt for kalyan15122005@gmail.com
+2025-11-13 06:56:11,541 - INFO - User kalyan15122005@gmail.com logged out successfully

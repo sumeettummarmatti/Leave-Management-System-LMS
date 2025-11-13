@@ -78,7 +78,8 @@ class AccountsViewTests(TestCase):
     
     # -------------------- Login tests --------------------
     @patch('accounts.views.is_user_logged_in_elsewhere', return_value=False)
-    def test_login_success(self, mock_is_logged_in_elsewhere):
+    @patch('accounts.views.check_account_lockout', return_value=(False, 0))
+    def test_login_success(self, mock_lockout, mock_is_logged_in_elsewhere):
         response = self.client.post(reverse("login"), {
             "email": self.employee.email,
             "password": self.password_plain
@@ -101,9 +102,12 @@ class AccountsViewTests(TestCase):
             "password": "wrongpass"
         })
         messages = [m.message for m in get_messages(response.wsgi_request)]
-        self.assertIn("Invalid email or password", messages)
+        # Message now includes remaining attempts info
+        self.assertTrue(any("Invalid email or password" in msg for msg in messages))
 
-    def test_login_message_displayed(self):
+    @patch('accounts.views.is_user_logged_in_elsewhere', return_value=False)
+    @patch('accounts.views.check_account_lockout', return_value=(False, 0))
+    def test_login_message_displayed(self, mock_lockout, mock_is_logged_in):
         response = self.client.post(reverse("login"), {
             "email": self.employee.email,
             "password": self.password_plain
@@ -146,7 +150,8 @@ class AccountsViewTests(TestCase):
         self.assertContains(response, self.employee.emp_name)
 
 
-    def test_multiple_logins_denied(self):
+    @patch('accounts.views.check_account_lockout', return_value=(False, 0))
+    def test_multiple_logins_denied(self, mock_lockout):
         """Ensure that the same user cannot log in twice concurrently."""
         # First login should succeed
         response1 = self.client.post(reverse("login"), {

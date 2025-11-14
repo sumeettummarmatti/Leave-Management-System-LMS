@@ -5,6 +5,7 @@ Account Lockout Helper Functions - Story 4.6
 from django.utils import timezone
 from datetime import timedelta
 from .lockout_policy import ACTIVE_LOCKOUT_POLICY
+from .utils import mark_user_logged_out
 
 _login_attempts = {}
 
@@ -40,6 +41,7 @@ def record_failed_attempt(email):
     if attempt_data['attempts'] >= ACTIVE_LOCKOUT_POLICY.max_failed_attempts:
         lockout_duration = timedelta(minutes=ACTIVE_LOCKOUT_POLICY.lockout_duration_minutes)
         attempt_data['locked_until'] = timezone.now() + lockout_duration
+        mark_user_logged_out(email)
 
 
 def clear_failed_attempts(email):

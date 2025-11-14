@@ -10,7 +10,7 @@ from .models import LeaveType, LeaveRequest
 import logging
 import os
 from datetime import datetime
-from datetime import date
+from datetime import date, timedelta
 
 
 # Configure Logging
@@ -96,6 +96,16 @@ def _require_login(request):
 def _require_manager(current_employee):
     return current_employee.role_id == 2  
 
+def _remaining_leave_balance(employee, leave_type):
+    relevant_requests = LeaveRequest.objects.filter(
+        employee=employee,
+        leave_type=leave_type,
+        status__in=['Approved', 'Pending', 'CancelRequested']
+    )
+    total_days_taken = sum(req.total_days for req in relevant_requests)
+    remaining = leave_type.max_days - total_days_taken
+    return remaining if remaining > 0 else 0
+
 @require_http_methods(["GET", "POST"])
 def apply_for_leave(request):
     if (resp := _require_login(request)): return resp
@@ -119,10 +129,54 @@ def apply_for_leave(request):
         if end_dt < start_dt:
             messages.error(request, 'End date cannot be earlier than start date.')
             return redirect('apply_leave')
-            
+
+        today = timezone.now().date()
+        next_day = today + timedelta(days=1)
+        if start_dt < next_day:
+            messages.warning(request, 'Start date must be at least one day after today.')
+            return redirect('apply_leave')
+
         reason = request.POST.get('reason')
 
-        lt = LeaveType.objects.get(pk=leave_type_id)
+        try:
+            lt = LeaveType.objects.get(pk=leave_type_id, role_id=current_employee.role_id)
+        except LeaveType.DoesNotExist:
+            messages.error(request, 'Selected leave type is not available.')
+            logger.warning(f"Invalid leave type selection by {current_employee.email}: {leave_type_id}")
+            return redirect('apply_leave')
+
+        requested_days = (end_dt - start_dt).days + 1
+        if requested_days <= 0:
+            messages.error(request, 'Leave duration must be at least one day.')
+            return redirect('apply_leave')
+
+        if requested_days > lt.max_days:
+            messages.warning(
+                request,
+                f'You cannot request more than {lt.max_days} days for {lt.leave_name}.'
+            )
+            logger.warning(
+                f"{current_employee.email} attempted to request {requested_days} days "
+                f"exceeding max {lt.max_days} for {lt.leave_name}"
+            )
+            return redirect('apply_leave')
+
+        remaining_balance = _remaining_leave_balance(current_employee, lt)
+        if remaining_balance == 0:
+            msg = f'You have no {lt.leave_name} remaining.'
+            messages.warning(request, msg)
+            logger.warning(f"{current_employee.email} attempted leave with zero balance for {lt.leave_name}")
+            return redirect('apply_leave')
+
+        if requested_days > remaining_balance:
+            msg = f'You only have {remaining_balance} days of {lt.leave_name} remaining.'
+            messages.warning(request, msg)
+            logger.warning(
+                f"{current_employee.email} attempted to request {requested_days} days "
+                f"of {lt.leave_name} with balance {remaining_balance}"
+            )
+            return redirect('apply_leave')
+
         LeaveRequest.objects.create(
             employee=current_employee,
             leave_type=lt,
@@ -159,7 +213,7 @@ def approve_leave(request, leave_id):
         message=f'Hi {lr.employee.emp_name}, your leave request was Approved. Comment: {comment}',
         from_email=settings.DEFAULT_FROM_EMAIL,
         recipient_list=[lr.employee.email],
-        fail_silently=True
+        fail_silently=True #change to see errors if faced
     )
     messages.success(request, 'Leave approved.')
     return redirect('manager_requests')

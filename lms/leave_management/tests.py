@@ -18,7 +18,13 @@ class ApplyForLeaveViewTests(TestCase):
             role_id=1,
             joining_date=timezone.now().date(),
         )
-        self.leave_type = LeaveType.objects.create(leave_name='Casual', max_days=10)
+        self.leave_type = LeaveType.objects.create(
+            leave_name='Casual',
+            max_days=10,
+            role_id=self.employee.role_id
+        )
+        self.future_start = timezone.now().date() + timedelta(days=2)
+        self.future_end = self.future_start + timedelta(days=2)
         self.url = reverse('apply_leave')
 
     def _login(self):
@@ -69,8 +75,8 @@ class ApplyForLeaveViewTests(TestCase):
         self._login()
         payload = {
             'leave_type_id': str(self.leave_type.leave_type_id),
-            'start_date': '2025-02-01',
-            'end_date': '2025-02-03',
+            'start_date': self.future_start.isoformat(),
+            'end_date': self.future_end.isoformat(),
             'reason': 'Personal work',
         }
         response = self.client.post(self.url, data=payload)

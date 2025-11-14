@@ -4,6 +4,7 @@ from . import session_views
 from . import lockout_views
 
 urlpatterns = [
+    path('', views.landing_page, name='landing'),
     path('register/', views.register, name='register'),
     path('login/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),

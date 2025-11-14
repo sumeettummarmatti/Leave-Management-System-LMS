@@ -18,6 +18,7 @@ from accounts.lockout_helpers import (
     get_remaining_attempts,
 )
 from accounts.utils import mark_user_logged_in, is_user_logged_in_elsewhere
+from django.contrib.auth.models import User
 import time
 
 
@@ -424,3 +425,45 @@ class SessionTimeoutConfigurationViewTests(TestCase):
         self.assertEqual(settings.SESSION_COOKIE_AGE, 120)
         session = self.client.session
         self.assertEqual(session.get_expiry_age(), 120)
+
+
+class AdminUserCreationTests(TestCase):
+    """TC-Admin-01: Test creating a user through admin panel and verifying login"""
+    def setUp(self):
+        self.client = Client()
+        # Create a superuser to simulate admin access
+        self.admin_user = User.objects.create_superuser(
+            username='admin',
+            email='admin@example.com',
+            password='adminpass123'  # nosec B106
+        )
+        
+    @patch('accounts.views.is_user_logged_in_elsewhere', return_value=False)
+    @patch('accounts.views.check_account_lockout', return_value=(False, 0))
+    def test_tc_admin_01_create_user_and_login(self, mock_lockout, mock_is_logged_in_elsewhere):
+        """TC-Admin-01: Test that admin can create user and user can log in"""
+        # Simulate admin creating a new employee through Django admin
+        # In real scenario, admin would use Django admin interface
+        new_employee = Employee.objects.create(
+            emp_name='New Admin User',
+            email='newadmin@example.com',
+            password=hash_password('newpass123'),  # nosec B106
+            dept_id=1,
+            role_id=1,
+            joining_date=date.today()
+        )
+        
+        # Verify employee was created
+        self.assertTrue(Employee.objects.filter(email='newadmin@example.com').exists())
+        
+        # Test that the new user can log in
+        response = self.client.post(reverse("login"), {
+            "email": 'newadmin@example.com',
+            "password": 'newpass123'
+        })
+        
+        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, reverse("home"))
+        session = self.client.session
+        self.assertIn("employee_id", session)
+        self.assertEqual(session["employee_id"], new_employee.emp_id)

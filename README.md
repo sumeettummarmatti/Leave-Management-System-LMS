@@ -30,7 +30,6 @@ This repository contains the source code and documentation for the Automated Lea
 
 - [@mhradhika](https://github.com/mhradhika)
 
-
 ## 🚀 Getting Started
 
 ### Prerequisites

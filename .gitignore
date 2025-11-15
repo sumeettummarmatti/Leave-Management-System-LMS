@@ -27,3 +27,7 @@ lms/logs/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+*.log
+logs/
+*/logs/*.log

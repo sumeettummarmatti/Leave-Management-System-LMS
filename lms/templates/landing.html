@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leave Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #8B7355 0%, #A0826D 50%, #8B7355 100%);
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Logo */
+        .logo {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            z-index: 1000;
+            animation: fadeIn 1s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Animated background particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 20s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); opacity: 0; }
+            10% { opacity: 0.3; }
+            90% { opacity: 0.3; }
+            100% { transform: translateY(-100vh) translateX(50px); opacity: 0; }
+        }
+
+        /* Floating illustration elements */
+        .illustration-container {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .floating-element {
+            position: absolute;
+            opacity: 0.15;
+            animation: floatElement 20s ease-in-out infinite;
+        }
+
+        .calendar-icon {
+            top: 15%;
+            left: 10%;
+            width: 180px;
+            height: 180px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            animation-delay: 0s;
+        }
+
+        .user-icon {
+            top: 60%;
+            right: 8%;
+            width: 150px;
+            height: 150px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            backdrop-filter: blur(10px);
+            animation-delay: 2s;
+        }
+
+        .chart-icon {
+            bottom: 15%;
+            left: 15%;
+            width: 140px;
+            height: 140px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            animation-delay: 4s;
+        }
+
+        .approve-icon {
+            top: 45%;
+            left: 5%;
+            width: 100px;
+            height: 100px;
+            background: rgba(76, 175, 80, 0.2);
+            border-radius: 50%;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            animation-delay: 1s;
+        }
+
+        .notification-icon {
+            top: 25%;
+            right: 15%;
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            animation-delay: 3s;
+        }
+
+        @keyframes floatElement {
+            0%, 100% {
+                transform: translateY(0px) translateX(0px) rotate(0deg);
+            }
+            25% {
+                transform: translateY(-20px) translateX(10px) rotate(5deg);
+            }
+            50% {
+                transform: translateY(-40px) translateX(-10px) rotate(-5deg);
+            }
+            75% {
+                transform: translateY(-20px) translateX(10px) rotate(3deg);
+            }
+        }
+
+        /* Main illustration */
+        .main-illustration {
+            position: fixed;
+            right: 5%;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 45%;
+            max-width: 600px;
+            opacity: 0.25;
+            z-index: 0;
+            animation: floatMain 8s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes floatMain {
+            0%, 100% { transform: translateY(-50%) translateX(0); }
+            50% { transform: translateY(-52%) translateX(-10px); }
+        }
+
+        .illustration-svg {
+            width: 100%;
+            height: auto;
+            filter: drop-shadow(0 20px 60px rgba(0, 0, 0, 0.3));
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+            z-index: 2;
+            overflow: hidden;
+        }
+
+        /* Workspace Illustration */
+        .workspace-illustration {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        .person {
+            position: absolute;
+            animation: floatPerson 6s ease-in-out infinite;
+        }
+
+        @keyframes floatPerson {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .person-1 {
+            left: 5%;
+            top: 25%;
+            animation-delay: 0s;
+        }
+
+        .person-2 {
+            left: 25%;
+            top: 35%;
+            animation-delay: 1s;
+        }
+
+        .person-3 {
+            left: 50%;
+            top: 20%;
+            transform: translateX(-50%);
+            animation-delay: 2s;
+        }
+
+        .person-4 {
+            right: 25%;
+            top: 40%;
+            animation-delay: 1.5s;
+        }
+
+        .person-5 {
+            right: 8%;
+            top: 28%;
+            animation-delay: 0.5s;
+        }
+
+        .person-bg {
+            width: 120px;
+            height: 140px;
+            border-radius: 50% 50% 45% 45%;
+            position: relative;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .person-bg::before {
+            content: '';
+            position: absolute;
+            top: 15%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .laptop {
+            position: absolute;
+            bottom: 25%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 4px 4px 0 0;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .laptop::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+        }
+
+        .deco-circle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.3; }
+        }
+
+        .deco-1 {
+            width: 200px;
+            height: 200px;
+            top: 15%;
+            left: 15%;
+            animation-delay: 0s;
+        }
+
+        .deco-2 {
+            width: 150px;
+            height: 150px;
+            bottom: 20%;
+            right: 20%;
+            animation-delay: 1s;
+        }
+
+        .deco-3 {
+            width: 100px;
+            height: 100px;
+            top: 60%;
+            left: 70%;
+            animation-delay: 2s;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #fff 0%, #f0e6dc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+        }
+
+        .hero p {
+            font-size: clamp(1rem, 2vw, 1.3rem);
+            margin-bottom: 3rem;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 300;
+            letter-spacing: 0.02em;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.5px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: rgba(255, 255, 255, 0.95);
+            color: #8B7355;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+            background: #fff;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-3px);
+        }
+
+        /* Features Section with Slider */
+        .features {
+            position: relative;
+            padding: 8rem 2rem;
+            background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.1) 100%);
+            z-index: 2;
+        }
+
+        .features-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 1rem;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            margin-bottom: 5rem;
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 300;
+        }
+
+        /* Carousel Container */
+        .carousel-wrapper {
+            position: relative;
+            margin-bottom: 8rem;
+            overflow: hidden;
+            padding: 2rem 0;
+        }
+
+        .carousel-container {
+            display: flex;
+            gap: 2rem;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 0 2rem;
+        }
+
+        .feature-card {
+            flex: 0 0 calc(33.333% - 1.33rem);
+            min-width: 300px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 2.5rem;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            margin-bottom: 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            transition: all 0.4s ease;
+        }
+
+        .feature-card:hover .feature-icon {
+            transform: scale(1.1) rotate(5deg);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .feature-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            letter-spacing: -0.01em;
+        }
+
+        .feature-description {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+            font-weight: 300;
+        }
+
+        /* Carousel Navigation */
+        .carousel-nav {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 3rem;
+        }
+
+        .carousel-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .carousel-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        .carousel-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .carousel-dots {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background: rgba(255, 255, 255, 0.9);
+            width: 30px;
+            border-radius: 5px;
+        }
+
+        /* Bento Grid for Stats */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 8rem;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .bento-item {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 2rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bento-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.5), rgba(255,255,255,0));
+            transform: translateX(-100%);
+            transition: transform 0.6s ease;
+        }
+
+        .bento-item:hover::before {
+            transform: translateX(100%);
+        }
+
+        .bento-item:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .bento-item.large {
+            grid-column: span 2;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.7) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1rem;
+            font-weight: 300;
+        }
+
+        /* Team Grid with Drag Scroll */
+        .team-scroll-wrapper {
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 4rem;
+            cursor: grab;
+        }
+
+        .team-scroll-wrapper:active {
+            cursor: grabbing;
+        }
+
+        .team-grid {
+            display: flex;
+            gap: 2.5rem;
+            padding: 2rem;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .team-grid::-webkit-scrollbar {
+            display: none;
+        }
+
+        .team-card {
+            flex: 0 0 320px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 2.5rem;
+            text-align: center;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+        }
+
+        .team-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .team-avatar {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 1.5rem;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: 600;
+            color: #fff;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.4s ease;
+        }
+
+        .team-card:hover .team-avatar {
+            transform: scale(1.1);
+            border-color: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .team-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.01em;
+        }
+
+        .team-role {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        .team-description {
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.6;
+            font-size: 0.95rem;
+            font-weight: 300;
+        }
+
+        /* Scroll indicator */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+            40% { transform: translateX(-50%) translateY(-10px); }
+            60% { transform: translateX(-50%) translateY(-5px); }
+        }
+
+        .scroll-indicator svg {
+            width: 30px;
+            height: 30px;
+            opacity: 0.7;
+        }
+
+        /* Parallax effect */
+        .parallax-section {
+            position: relative;
+            margin: 6rem 0;
+            padding: 4rem 2rem;
+            overflow: hidden;
+        }
+
+        .parallax-bg {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background: radial-gradient(circle at center, rgba(255,255,255,0.05) 0%, transparent 70%);
+            animation: rotate 30s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 1024px) {
+            .feature-card {
+                flex: 0 0 calc(50% - 1rem);
+            }
+            
+            .bento-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .bento-item.large {
+                grid-column: span 1;
+            }
+
+            .workspace-illustration {
+                opacity: 0.1;
+            }
+
+            .person-bg {
+                width: 80px;
+                height: 100px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero {
+                min-height: 90vh;
+            }
+            
+            .features {
+                padding: 5rem 1.5rem;
+            }
+            
+            .feature-card {
+                flex: 0 0 calc(100% - 2rem);
+                min-width: 280px;
+            }
+            
+            .bento-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .team-card {
+                flex: 0 0 280px;
+            }
+
+            .logo {
+                top: 1rem;
+                left: 1rem;
+            }
+
+            .logo svg {
+                width: 40px;
+                height: 40px;
+            }
+
+            .workspace-illustration {
+                opacity: 0.08;
+            }
+
+            .person-1, .person-5 {
+                display: none;
+            }
+
+            .person-bg {
+                width: 60px;
+                height: 80px;
+            }
+
+            .main-illustration {
+                opacity: 0.1;
+                width: 80%;
+            }
+
+            .floating-element {
+                opacity: 0.08;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Floating illustration elements -->
+    <div class="illustration-container">
+        <div class="floating-element calendar-icon">📅</div>
+        <div class="floating-element user-icon"></div>
+        <div class="floating-element chart-icon"></div>
+        <div class="floating-element approve-icon">✓</div>
+        <div class="floating-element notification-icon">✉️</div>
+    </div>
+
+    <!-- Main Illustration -->
+    <div class="main-illustration">
+        <svg class="illustration-svg" viewBox="0 0 800 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Calendar -->
+            <rect x="280" y="80" width="240" height="200" rx="20" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+            <text x="400" y="130" font-family="Arial" font-size="32" font-weight="700" fill="rgba(255,255,255,0.6)" text-anchor="middle">JULY 2020</text>
+            <rect x="310" y="155" width="40" height="35" rx="8" fill="rgba(255,179,102,0.5)"/>
+            <rect x="360" y="155" width="40" height="35" rx="8" fill="rgba(255,179,102,0.5)"/>
+            <rect x="360" y="200" width="40" height="35" rx="8" fill="rgba(255,179,102,0.3)"/>
+            <rect x="410" y="200" width="40" height="35" rx="8" fill="rgba(255,179,102,0.3)"/>
+            
+            <!-- Apply Button -->
+            <rect x="340" y="250" width="120" height="35" rx="18" fill="rgba(255,140,0,0.7)"/>
+            <text x="400" y="273" font-family="Arial" font-size="16" font-weight="700" fill="white" text-anchor="middle">APPLY</text>
+
+            <!-- Person -->
+            <ellipse cx="250" cy="400" rx="40" ry="10" fill="rgba(255,255,255,0.1)"/>
+            <rect x="210" y="320" width="80" height="80" rx="40" fill="rgba(255,140,180,0.4)"/>
+            <circle cx="250" cy="300" r="30" fill="rgba(255,180,200,0.4)"/>
+            <rect x="220" y="395" width="30" height="70" rx="15" fill="rgba(100,149,237,0.4)"/>
+            <rect x="250" y="395" width="30" height="70" rx="15" fill="rgba(100,149,237,0.4)"/>
+            <rect x="210" y="465" width="35" height="20" rx="10" fill="rgba(50,50,50,0.3)"/>
+            <rect x="255" y="465" width="35" height="20" rx="10" fill="rgba(50,50,50,0.3)"/>
+
+            <!-- Profile Card -->
+            <rect x="520" y="150" width="200" height="140" rx="20" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.25)" stroke-width="2"/>
+            <circle cx="620" cy="200" r="25" fill="rgba(255,192,203,0.4)"/>
+            <rect x="545" y="235" width="150" height="8" rx="4" fill="rgba(255,192,203,0.3)"/>
+            <rect x="545" y="255" width="120" height="8" rx="4" fill="rgba(255,192,203,0.25)"/>
+
+            <!-- Chart -->
+            <rect x="520" y="320" width="200" height="160" rx="20" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.25)" stroke-width="2"/>
+            <rect x="545" y="420" width="20" height="40" rx="4" fill="rgba(76,175,80,0.4)"/>
+            <rect x="575" y="410" width="20" height="50" rx="4" fill="rgba(76,175,80,0.5)"/>
+            <rect x="605" y="400" width="20" height="60" rx="4" fill="rgba(76,175,80,0.4)"/>
+            <rect x="635" y="390" width="20" height="70" rx="4" fill="rgba(76,175,80,0.3)"/>
+            <circle cx="680" cy="390" r="35" stroke="rgba(76,175,80,0.5)" stroke-width="6" fill="none"/>
+            <text x="680" y="400" font-family="Arial" font-size="24" font-weight="700" fill="rgba(76,175,80,0.6)" text-anchor="middle">5</text>
+
+            <!-- Approve Button -->
+            <rect x="550" y="510" width="140" height="40" rx="10" fill="rgba(76,175,80,0.5)"/>
+            <text x="620" y="535" font-family="Arial" font-size="16" font-weight="700" fill="white" text-anchor="middle">APPROVE</text>
+        </svg>
+    </div>
+
+    <!-- Logo -->
+    <div class="logo">
+        <svg width="50" height="50" viewBox="0 0 50 50" fill="none">
+            <rect width="50" height="50" rx="12" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+            <text x="25" y="32" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="white" text-anchor="middle">LMS</text>
+        </svg>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <!-- Workspace Illustration Background -->
+        <div class="workspace-illustration">
+            <!-- Person 1 - Left with laptop -->
+            <div class="person person-1">
+                <div class="person-bg" style="background: linear-gradient(135deg, rgba(160, 130, 109, 0.3), rgba(160, 130, 109, 0.1));"></div>
+                <div class="laptop"></div>
+            </div>
+            
+            <!-- Person 2 - Standing with laptop -->
+            <div class="person person-2">
+                <div class="person-bg" style="background: linear-gradient(135deg, rgba(139, 115, 85, 0.3), rgba(139, 115, 85, 0.1));"></div>
+                <div class="laptop"></div>
+            </div>
+            
+            <!-- Person 3 - Center collaboration -->
+            <div class="person person-3">
+                <div class="person-bg" style="background: linear-gradient(135deg, rgba(160, 130, 109, 0.35), rgba(160, 130, 109, 0.1));"></div>
+                <div class="laptop"></div>
+            </div>
+            
+            <!-- Person 4 - Sitting with laptop -->
+            <div class="person person-4">
+                <div class="person-bg" style="background: linear-gradient(135deg, rgba(139, 115, 85, 0.3), rgba(139, 115, 85, 0.1));"></div>
+                <div class="laptop"></div>
+            </div>
+            
+            <!-- Person 5 - Right side working -->
+            <div class="person person-5">
+                <div class="person-bg" style="background: linear-gradient(135deg, rgba(160, 130, 109, 0.3), rgba(160, 130, 109, 0.1));"></div>
+                <div class="laptop"></div>
+            </div>
+
+            <!-- Decorative elements -->
+            <div class="deco-circle deco-1"></div>
+            <div class="deco-circle deco-2"></div>
+            <div class="deco-circle deco-3"></div>
+        </div>
+
+        <div class="hero-content">
+            <h1>Welcome to Leave<br>Management System</h1>
+            <p>Streamline your leave requests, track balances, and manage your time off efficiently</p>
+            <div class="cta-buttons">
+              <a href="{% url 'login' %}" class="btn btn-primary">Get Started</a>
+              <a href="{% url 'register' %}" class="btn btn-secondary">Create Account</a>
+            </div>
+        </div>
+        <div class="scroll-indicator">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Features Section with Carousel -->
+    <section class="features">
+        <div class="features-container">
+            <h2 class="section-title">Why Choose Our System?</h2>
+            <p class="section-subtitle">Experience seamless leave management with powerful features</p>
+            
+            <div class="carousel-wrapper">
+                <div class="carousel-container" id="carousel">
+                    <div class="feature-card">
+                        <div class="feature-icon">📅</div>
+                        <h3 class="feature-title">Easy Leave Application</h3>
+                        <p class="feature-description">Submit leave requests with just a few clicks</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">📊</div>
+                        <h3 class="feature-title">Balance Tracking</h3>
+                        <p class="feature-description">Monitor your leave balance in real-time</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">✓</div>
+                        <h3 class="feature-title">Quick Approvals</h3>
+                        <p class="feature-description">Fast approval workflow for managers</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">✉</div>
+                        <h3 class="feature-title">Email Notifications</h3>
+                        <p class="feature-description">Stay updated with instant email alerts</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">📱</div>
+                        <h3 class="feature-title">Mobile Ready</h3>
+                        <p class="feature-description">Access from anywhere on any device</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">🔒</div>
+                        <h3 class="feature-title">Secure & Private</h3>
+                        <p class="feature-description">Your data is encrypted and protected</p>
+                    </div>
+                </div>
+
+                <div class="carousel-nav">
+                    <button class="carousel-btn" id="prevBtn">←</button>
+                    <div class="carousel-dots" id="dots"></div>
+                    <button class="carousel-btn" id="nextBtn">→</button>
+                </div>
+            </div>
+
+            <!-- Bento Grid Stats -->
+            <div class="parallax-section">
+                <div class="parallax-bg"></div>
+                <h2 class="section-title" style="position: relative; z-index: 1;">By The Numbers</h2>
+                <p class="section-subtitle" style="position: relative; z-index: 1; margin-bottom: 3rem;">Trusted by teams worldwide</p>
+                
+                <div class="bento-grid">
+                    <div class="bento-item large">
+                        <div class="stat-number">10K+</div>
+                        <div class="stat-label">Active Users</div>
+                    </div>
+                    <div class="bento-item">
+                        <div class="stat-number">99.9%</div>
+                        <div class="stat-label">Uptime</div>
+                    </div>
+                    <div class="bento-item">
+                        <div class="stat-number">24/7</div>
+                        <div class="stat-label">Support</div>
+                    </div>
+                    <div class="bento-item">
+                        <div class="stat-number">50K+</div>
+                        <div class="stat-label">Requests Processed</div>
+                    </div>
+                    <div class="bento-item large">
+                        <div class="stat-number">4.9★</div>
+                        <div class="stat-label">User Rating</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team Section with Drag Scroll -->
+            <h2 class="section-title">About Our Team</h2>
+            <p class="section-subtitle">Meet the talented developers behind this system</p>
+            
+            <div class="team-scroll-wrapper" id="teamScrollWrapper">
+                <div class="team-grid" id="teamGrid">
+                    <div class="team-card">
+                        <div class="team-avatar">S</div>
+                        <h3 class="team-name">Sumeet</h3>
+                        <p class="team-role">Full Stack Developer</p>
+                        <p class="team-description">Passionate about creating seamless user experiences and robust backend systems. Loves solving complex problems with elegant solutions.</p>
+                    </div>
+                    
+                    <div class="team-card">
+                        <div class="team-avatar">T</div>
+                        <h3 class="team-name">Teammate 1</h3>
+                        <p class="team-role">Backend Developer</p>
+                        <p class="team-description">Expert in database design and API development. Ensures system reliability and performance at scale.</p>
+                    </div>
+                    
+                    <div class="team-card">
+                        <div class="team-avatar">T</div>
+                        <h3 class="team-name">Teammate 2</h3>
+                        <p class="team-role">Frontend Developer</p>
+                        <p class="team-description">Specializes in creating beautiful and responsive user interfaces. Focuses on user experience and accessibility.</p>
+                    </div>
+                    
+                    <div class="team-card">
+                        <div class="team-avatar">T</div>
+                        <h3 class="team-name">Teammate 3</h3>
+                        <p class="team-role">DevOps Engineer</p>
+                        <p class="team-description">Manages deployment pipelines and infrastructure. Ensures smooth operations and system scalability.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Create animated particles
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.width = Math.random() * 5 + 2 + 'px';
+            particle.style.height = particle.style.width;
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 20 + 's';
+            particle.style.animationDuration = (Math.random() * 10 + 15) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Smooth scroll for scroll indicator
+        document.querySelector('.scroll-indicator').addEventListener('click', () => {
+            document.querySelector('.features').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // Carousel functionality
+        const carousel = document.getElementById('carousel');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const dotsContainer = document.getElementById('dots');
+        
+        let currentIndex = 0;
+        const cards = document.querySelectorAll('.feature-card');
+        const totalCards = cards.length;
+        const cardsPerView = window.innerWidth > 1024 ? 3 : window.innerWidth > 768 ? 2 : 1;
+        const maxIndex = Math.ceil(totalCards / cardsPerView) - 1;
+
+        // Create dots
+        for (let i = 0; i <= maxIndex; i++) {
+            const dot = document.createElement('div');
+            dot.className = 'dot' + (i === 0 ? ' active' : '');
+            dot.addEventListener('click', () => goToSlide(i));
+            dotsContainer.appendChild(dot);
+        }
+
+        function updateCarousel() {
+            const cardWidth = cards[0].offsetWidth;
+            const gap = 32; // 2rem gap
+            const offset = currentIndex * (cardWidth + gap) * cardsPerView;
+            carousel.style.transform = `translateX(-${offset}px)`;
+            
+            // Update dots
+            document.querySelectorAll('.dot').forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentIndex);
+            });
+
+            // Update button states
+            prevBtn.disabled = currentIndex === 0;
+            nextBtn.disabled = currentIndex === maxIndex;
+        }
+
+        function goToSlide(index) {
+            currentIndex = index;
+            updateCarousel();
+        }
+
+        prevBtn.addEventListener('click', () => {
+            if (currentIndex > 0) {
+                currentIndex--;
+                updateCarousel();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentIndex < maxIndex) {
+                currentIndex++;
+                updateCarousel();
+            }
+        });
+
+        // Auto-play carousel
+        let autoplayInterval = setInterval(() => {
+            if (currentIndex < maxIndex) {
+                currentIndex++;
+            } else {
+                currentIndex = 0;
+            }
+            updateCarousel();
+        }, 4000);
+
+        // Pause autoplay on hover
+        carousel.addEventListener('mouseenter', () => clearInterval(autoplayInterval));
+        carousel.addEventListener('mouseleave', () => {
+            autoplayInterval = setInterval(() => {
+                if (currentIndex < maxIndex) {
+                    currentIndex++;
+                } else {
+                    currentIndex = 0;
+                }
+                updateCarousel();
+            }, 4000);
+        });
+
+        // Drag to scroll for team section
+        const teamScrollWrapper = document.getElementById('teamScrollWrapper');
+        const teamGrid = document.getElementById('teamGrid');
+        let isDown = false;
+        let startX;
+        let scrollLeft;
+
+        teamScrollWrapper.addEventListener('mousedown', (e) => {
+            isDown = true;
+            startX = e.pageX - teamScrollWrapper.offsetLeft;
+            scrollLeft = teamGrid.scrollLeft;
+        });
+
+        teamScrollWrapper.addEventListener('mouseleave', () => {
+            isDown = false;
+        });
+
+        teamScrollWrapper.addEventListener('mouseup', () => {
+            isDown = false;
+        });
+
+        teamScrollWrapper.addEventListener('mousemove', (e) => {
+            if (!isDown) return;
+            e.preventDefault();
+            const x = e.pageX - teamScrollWrapper.offsetLeft;
+            const walk = (x - startX) * 2;
+            teamGrid.scrollLeft = scrollLeft - walk;
+        });
+
+        // Touch events for mobile
+        let touchStartX = 0;
+        let touchScrollLeft = 0;
+
+        teamGrid.addEventListener('touchstart', (e) => {
+            touchStartX = e.touches[0].pageX;
+            touchScrollLeft = teamGrid.scrollLeft;
+        });
+
+        teamGrid.addEventListener('touchmove', (e) => {
+            const touchX = e.touches[0].pageX;
+            const walk = (touchStartX - touchX) * 2;
+            teamGrid.scrollLeft = touchScrollLeft + walk;
+        });
+
+        // Parallax effect on scroll
+        window.addEventListener('scroll', () => {
+            const parallaxBg = document.querySelector('.parallax-bg');
+            const mainIllustration = document.querySelector('.main-illustration');
+            const scrolled = window.pageYOffset;
+            if (parallaxBg) {
+                parallaxBg.style.transform = `rotate(${scrolled * 0.05}deg)`;
+            }
+            if (mainIllustration) {
+                mainIllustration.style.transform = `translateY(calc(-50% + ${scrolled * 0.3}px))`;
+            }
+        });
+
+        // Update carousel on window resize
+        window.addEventListener('resize', () => {
+            updateCarousel();
+        });
+
+        // Initialize
+        updateCarousel();
+    </script>
+</body>
+</html>
+

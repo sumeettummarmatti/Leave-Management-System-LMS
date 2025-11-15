@@ -12,6 +12,133 @@
       align-items: center;
       height: 100vh;
       margin: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Floating illustration elements */
+    .illustration-container {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .floating-element {
+      position: absolute;
+      opacity: 0.12;
+      animation: floatElement 20s ease-in-out infinite;
+    }
+
+    .calendar-icon {
+      top: 15%;
+      left: 10%;
+      width: 180px;
+      height: 180px;
+      background: rgba(107, 79, 79, 0.1);
+      border-radius: 20px;
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 80px;
+      animation-delay: 0s;
+    }
+
+    .user-icon {
+      top: 60%;
+      right: 8%;
+      width: 150px;
+      height: 150px;
+      background: rgba(107, 79, 79, 0.1);
+      border-radius: 50%;
+      backdrop-filter: blur(10px);
+      animation-delay: 2s;
+    }
+
+    .chart-icon {
+      bottom: 15%;
+      left: 15%;
+      width: 140px;
+      height: 140px;
+      background: rgba(107, 79, 79, 0.1);
+      border-radius: 15px;
+      backdrop-filter: blur(10px);
+      animation-delay: 4s;
+    }
+
+    .approve-icon {
+      top: 45%;
+      left: 5%;
+      width: 100px;
+      height: 100px;
+      background: rgba(76, 175, 80, 0.15);
+      border-radius: 50%;
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 50px;
+      animation-delay: 1s;
+    }
+
+    .notification-icon {
+      top: 25%;
+      right: 15%;
+      width: 120px;
+      height: 120px;
+      background: rgba(107, 79, 79, 0.1);
+      border-radius: 20px;
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 60px;
+      animation-delay: 3s;
+    }
+
+    @keyframes floatElement {
+      0%, 100% {
+        transform: translateY(0px) translateX(0px) rotate(0deg);
+      }
+      25% {
+        transform: translateY(-20px) translateX(10px) rotate(5deg);
+      }
+      50% {
+        transform: translateY(-40px) translateX(-10px) rotate(-5deg);
+      }
+      75% {
+        transform: translateY(-20px) translateX(10px) rotate(3deg);
+      }
+    }
+
+    /* Main illustration */
+    .main-illustration {
+      position: fixed;
+      right: 5%;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 45%;
+      max-width: 600px;
+      opacity: 0.15;
+      z-index: 0;
+      animation: floatMain 8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes floatMain {
+      0%, 100% { transform: translateY(-50%) translateX(0); }
+      50% { transform: translateY(-52%) translateX(-10px); }
+    }
+
+    .illustration-svg {
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 20px 60px rgba(0, 0, 0, 0.2));
     }
 
     form {
@@ -22,6 +149,8 @@
       width: 340px;
       text-align: center;
       transition: 0.3s;
+      position: relative;
+      z-index: 1;
     }
 
     h2 {
@@ -96,6 +225,60 @@
   </style>
 </head>
 <body>
+  <!-- Floating illustration elements -->
+  <div class="illustration-container">
+    <div class="floating-element calendar-icon">📅</div>
+    <div class="floating-element user-icon"></div>
+    <div class="floating-element chart-icon"></div>
+    <div class="floating-element approve-icon">✓</div>
+    <div class="floating-element notification-icon">✉️</div>
+  </div>
+
+  <!-- Main Illustration -->
+  <div class="main-illustration">
+    <svg class="illustration-svg" viewBox="0 0 800 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Calendar -->
+      <rect x="280" y="80" width="240" height="200" rx="20" fill="rgba(107,79,79,0.15)" stroke="rgba(107,79,79,0.3)" stroke-width="2"/>
+      <text x="400" y="130" font-family="Arial" font-size="32" font-weight="700" fill="rgba(107,79,79,0.5)" text-anchor="middle">JULY 2020</text>
+      <rect x="310" y="155" width="40" height="35" rx="8" fill="rgba(193,120,90,0.4)"/>
+      <rect x="360" y="155" width="40" height="35" rx="8" fill="rgba(193,120,90,0.4)"/>
+      <rect x="360" y="200" width="40" height="35" rx="8" fill="rgba(193,120,90,0.3)"/>
+      <rect x="410" y="200" width="40" height="35" rx="8" fill="rgba(193,120,90,0.3)"/>
+      
+      <!-- Apply Button -->
+      <rect x="340" y="250" width="120" height="35" rx="18" fill="rgba(193,120,90,0.6)"/>
+      <text x="400" y="273" font-family="Arial" font-size="16" font-weight="700" fill="white" text-anchor="middle">APPLY</text>
+
+      <!-- Person -->
+      <ellipse cx="250" cy="400" rx="40" ry="10" fill="rgba(107,79,79,0.1)"/>
+      <rect x="210" y="320" width="80" height="80" rx="40" fill="rgba(193,120,90,0.3)"/>
+      <circle cx="250" cy="300" r="30" fill="rgba(193,120,90,0.3)"/>
+      <rect x="220" y="395" width="30" height="70" rx="15" fill="rgba(107,79,79,0.3)"/>
+      <rect x="250" y="395" width="30" height="70" rx="15" fill="rgba(107,79,79,0.3)"/>
+      <rect x="210" y="465" width="35" height="20" rx="10" fill="rgba(107,79,79,0.2)"/>
+      <rect x="255" y="465" width="35" height="20" rx="10" fill="rgba(107,79,79,0.2)"/>
+
+      <!-- Profile Card -->
+      <rect x="520" y="150" width="200" height="140" rx="20" fill="rgba(107,79,79,0.1)" stroke="rgba(107,79,79,0.2)" stroke-width="2"/>
+      <circle cx="620" cy="200" r="25" fill="rgba(193,120,90,0.3)"/>
+      <rect x="545" y="235" width="150" height="8" rx="4" fill="rgba(193,120,90,0.25)"/>
+      <rect x="545" y="255" width="120" height="8" rx="4" fill="rgba(193,120,90,0.2)"/>
+
+      <!-- Chart -->
+      <rect x="520" y="320" width="200" height="160" rx="20" fill="rgba(107,79,79,0.1)" stroke="rgba(107,79,79,0.2)" stroke-width="2"/>
+      <rect x="545" y="420" width="20" height="40" rx="4" fill="rgba(76,175,80,0.3)"/>
+      <rect x="575" y="410" width="20" height="50" rx="4" fill="rgba(76,175,80,0.4)"/>
+      <rect x="605" y="400" width="20" height="60" rx="4" fill="rgba(76,175,80,0.3)"/>
+      <rect x="635" y="390" width="20" height="70" rx="4" fill="rgba(76,175,80,0.25)"/>
+      <circle cx="680" cy="390" r="35" stroke="rgba(76,175,80,0.4)" stroke-width="6" fill="none"/>
+      <text x="680" y="400" font-family="Arial" font-size="24" font-weight="700" fill="rgba(76,175,80,0.5)" text-anchor="middle">5</text>
+
+      <!-- Approve Button -->
+      <rect x="550" y="510" width="140" height="40" rx="10" fill="rgba(76,175,80,0.4)"/>
+      <text x="620" y="535" font-family="Arial" font-size="16" font-weight="700" fill="white" text-anchor="middle">APPROVE</text>
+    </svg>
+  </div>
+
   <form method="POST">
     {% csrf_token %}
 

@@ -24,8 +24,6 @@ urlpatterns = [
     path('leave/', include('leave_management.urls')),
     path('manager/', include('manager_dashboard.urls')),
     path('hr/', include('hr.urls')),
-    path('leave/', include('leave_management.urls')),
-    path('', include('accounts.urls')),
 ]
 
 

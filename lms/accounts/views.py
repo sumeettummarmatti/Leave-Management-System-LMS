@@ -40,6 +40,11 @@ def hash_password(password):
     return hashlib.sha256(password.encode()).hexdigest()
 
 
+def landing_page(request):
+    """Landing page with About Us section"""
+    return render(request, 'landing.html')
+
+
 def register(request):
     if request.method == 'POST':
         emp_name = request.POST['emp_name']

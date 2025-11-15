@@ -30,11 +30,12 @@ This repository contains the source code and documentation for the Automated Lea
 
 - [@mhradhika](https://github.com/mhradhika)
 
-
 ## 🚀 Getting Started
 
 ### Prerequisites
-- [List your prerequisites here]
+- Python 3.8 or higher
+- PostgreSQL database
+- pip (Python package manager)
 
 ### Installation
 1. Clone the repository
@@ -45,22 +46,33 @@ This repository contains the source code and documentation for the Automated Lea
 
 2. Install dependencies
    ```bash
-   # Add your installation commands here
+   pip install -r requirements.txt
    ```
 
-3. Run the application
+3. Set up the database
    ```bash
-   # Add your run commands here
+   cd lms
+   python manage.py migrate
+   ```
+
+4. Run the application
+   ```bash
+   python manage.py runserver
    ```
 
 ## 📁 Project Structure
 
 ```
 PESU_RR_CSE_J_P12_Automated_Leave_Management_System_git-ignore/
-├── src/                 # Source code
-├── docs/               # Documentation
+├── lms/                # Django project source code
+│   ├── accounts/       # User authentication and account management
+│   ├── hr/             # HR module
+│   ├── leave_management/  # Leave request and management
+│   ├── manager_dashboard/  # Manager dashboard features
+│   ├── templates/      # HTML templates
+│   └── manage.py       # Django management script
 ├── tests/              # Test files
-├── .github/            # GitHub workflows and templates
+├── requirements.txt    # Python dependencies
 ├── README.md          # This file
 └── ...
 ```
@@ -98,11 +110,14 @@ Follow conventional commit format:
 ## 🧪 Testing
 
 ```bash
+cd lms
 # Run tests
-npm test
+python manage.py test
+python manage.py test --keepdb #if db generation isnt needed 
 
 # Run tests with coverage
-npm run test:coverage
+coverage run --source='.' manage.py test
+coverage report
 ```
 
 ## 📄 License

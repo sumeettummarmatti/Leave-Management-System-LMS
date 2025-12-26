@@ -101,12 +101,6 @@ Follow conventional commit format:
 4. Request review from team members
 5. Merge after approval
 
-## 📚 Documentation
-
-- [API Documentation](docs/api.md)
-- [User Guide](docs/user-guide.md)
-- [Developer Guide](docs/developer-guide.md)
-
 ## 🧪 Testing
 
 ```bash

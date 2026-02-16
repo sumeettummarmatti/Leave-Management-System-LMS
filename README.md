@@ -1,27 +1,27 @@
 # Automated Leave Management System
 
-## 📋 Project Description
+##  Project Description
 
 A leave management system - manages applying/approving leaves and different types of leave.
 
 This repository contains the source code and documentation for the Automated Leave Management System project, developed as part of the UE23CS341A course at PES University.
 
-## 🧑‍💻 Development Team
+##  Development Team
 
 - [@kelyonnnn17](https://github.com/kelyonnnn17) - Scrum Master
 - [@SrishK](https://github.com/SrishK) - Developer Team
 - [@Siya-Moghe](https://github.com/Siya-Moghe) - Developer Team
 - [@sumeettummarmatti](https://github.com/sumeettummarmatti) - Developer Team
 
-## 👨‍🏫 Teaching Assistant
+##  Teaching Assistant
 
 - [@amritaak06](https://github.com/amritaak06)
 
-## 👨‍⚖️ Faculty Supervisor
+##  Faculty Supervisor
 
 - [@mhradhika](https://github.com/mhradhika)
 
-## 🚀 Getting Started
+##  Getting Started
 
 ### Prerequisites
 - Python 3.8 or higher
@@ -51,7 +51,7 @@ This repository contains the source code and documentation for the Automated Lea
    python manage.py runserver
    ```
 
-## 📁 Project Structure
+##  Project Structure
 
 ```
 PESU_RR_CSE_J_P12_Automated_Leave_Management_System_git-ignore/
@@ -92,7 +92,7 @@ Follow conventional commit format:
 4. Request review from team members
 5. Merge after approval
 
-## 🧪 Testing
+##  Testing
 
 ```bash
 cd lms
@@ -105,7 +105,7 @@ coverage run --source='.' manage.py test
 coverage report
 ```
 
-## 📄 License
+##  License
 
 This project is developed for educational purposes as part of the PES University UE23CS341A curriculum.
 

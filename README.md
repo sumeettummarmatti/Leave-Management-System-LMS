@@ -1,21 +1,12 @@
 # Automated Leave Management System
 
-**Project ID:** P12  
-**Course:** UE23CS341A  
-**Academic Year:** 2025  
-**Semester:** 5th Sem  
-**Campus:** RR  
-**Branch:** CSE  
-**Section:** J  
-**Team:** git.ignore
-
 ## 📋 Project Description
 
-A leave management system - manage applying/approving leaves and different types of leave.
+A leave management system - manages applying/approving leaves and different types of leave.
 
 This repository contains the source code and documentation for the Automated Leave Management System project, developed as part of the UE23CS341A course at PES University.
 
-## 🧑‍💻 Development Team (git.ignore)
+## 🧑‍💻 Development Team
 
 - [@kelyonnnn17](https://github.com/kelyonnnn17) - Scrum Master
 - [@SrishK](https://github.com/SrishK) - Developer Team
